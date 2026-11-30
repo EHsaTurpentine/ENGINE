@@ -2,6 +2,16 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>ALTURAS PETE! TWO</title>
+<meta name="description" content="Grab the gold, dodge the boulders, swing the pick. A Pick Axe Pete tribute with a classic mode and a harder arcade mode.">
+<meta property="og:title" content="ALTURAS PETE! TWO">
+<meta property="og:description" content="Grab the gold, dodge the boulders, swing the pick. A Pick Axe Pete tribute with a classic mode and a harder arcade mode.">
+<meta property="og:image" content="screenshot.png">
+<meta name="arcade:marquee" content="ALTURAS PETE! TWO">
+<meta name="arcade:colors" content="#5A2D0C #F0E878">
+<meta name="arcade:controls" content="Arrows or WASD move · Space fires · Enter starts">
+<meta name="arcade:aspect" content="10:7">
+<script src="https://stoneybrosstudios.com/arcade/arcade-bridge.js"></script>
+
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none}
 body{display:flex;align-items:center;justify-content:center}
@@ -697,6 +707,14 @@ addEventListener('blur',()=>{if(tOn&&S.mode==='play')setPause(true)});
 let last=performance.now();
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;pollPad();if(!joyLost&&!tPaused)update(dt);if(!tPaused)musicTick(dt);draw();joyDraw(dt);
   prev={};for(const k in keys)prev[k]=keys[k];for(const k in pad)prev[k]=prev[k]||pad[k];for(const k in touch)prev[k]=prev[k]||touch[k];requestAnimationFrame(frame)}
+// ---- Stoney Bros Arcade hooks (no-ops outside the arcade; see GAME-SPEC.md) ----
+(function(){
+  if(typeof SBSArcade==='undefined')return;
+  var last=-1;
+  setInterval(function(){try{var sc=(S.score||0)+(S.queue||0);if(sc!==last){last=sc;SBSArcade.score(sc)}}catch(e){}},250);
+  var _eg=endGame;endGame=function(){try{SBSArcade.gameOver()}catch(e){}_eg.apply(this,arguments)};
+  SBSArcade.on('pause',function(){try{if(S.mode==='play')setPause(true)}catch(e){}});
+})();
 requestAnimationFrame(frame);
 
 </script></body></html>

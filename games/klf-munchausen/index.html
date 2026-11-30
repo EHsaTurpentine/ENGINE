@@ -2,6 +2,16 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>K.L.F. MÜNCHÄÜSËN</title>
+<meta name="description" content="Gobble the neon maze and outrun the tin-toy Munchers. A K.C. Munchkin tribute with a faithful classic mode and an unlockable maze builder.">
+<meta property="og:title" content="K.L.F. MÜNCHÄÜSËN">
+<meta property="og:description" content="Gobble the neon maze and outrun the tin-toy Munchers. A K.C. Munchkin tribute with a faithful classic mode and an unlockable maze builder.">
+<meta property="og:image" content="screenshot.png">
+<meta name="arcade:marquee" content="K.L.F. MÜNCHÄÜSËN">
+<meta name="arcade:colors" content="#CD14B4 #31FFFF">
+<meta name="arcade:controls" content="Arrows or WASD move · Enter starts">
+<meta name="arcade:aspect" content="34:25">
+<script src="https://stoneybrosstudios.com/arcade/arcade-bridge.js"></script>
+
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none}
 body{display:flex;align-items:center;justify-content:center;--ar:1.36}
@@ -401,5 +411,13 @@ function frame(t){acc+=Math.min(.1,(t-last)/1000);last=t;pollPad();
   if(tPaused||joyLost)acc=0;let n=0;while(acc>=1/60&&n<4){acc-=1/60;tick();n++}
   draw();overlay();requestAnimationFrame(frame)}
 if(location.hash==='#test'){window.KLF={S:()=>S,tick,newGame,keys,typed:t=>typed.push(t),hi:()=>hi}}
+// ---- Stoney Bros Arcade hooks (no-ops outside the arcade; see GAME-SPEC.md) ----
+(function(){
+  if(typeof SBSArcade==='undefined')return;
+  var last=-1;
+  setInterval(function(){try{if(S.score!==last){last=S.score;SBSArcade.score(S.score||0)}}catch(e){}},250);
+  var _go=gameOver;gameOver=function(){try{SBSArcade.gameOver()}catch(e){}_go()};
+  SBSArcade.on('pause',function(){try{if(S.mode==='play')setPause(true)}catch(e){}});
+})();
 requestAnimationFrame(frame);
 </script></body></html>

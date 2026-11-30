@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>SHOWDOWN IN 2026 AD</title>
+<meta name="description" content="Two cowboys, ten bullets, and a canyon full of trees. A Showdown in 2100 AD tribute that gets stranger the longer you play.">
+<meta property="og:title" content="SHOWDOWN IN 2026 AD">
+<meta property="og:description" content="Two cowboys, ten bullets, and a canyon full of trees. A Showdown in 2100 AD tribute that gets stranger the longer you play.">
+<meta property="og:image" content="screenshot.png">
+<meta name="arcade:marquee" content="SHOWDOWN">
+<meta name="arcade:colors" content="#F0541E #FFD23F">
+<meta name="arcade:controls" content="Arrows move · Space fires · M mutes">
+<meta name="arcade:aspect" content="5:7">
+<script src="https://stoneybrosstudios.com/arcade/arcade-bridge.js" data-esc="off"></script>
 <style>
   html, body {
     margin: 0;
@@ -4839,6 +4848,19 @@ function boot() {
 }
 
 boot();
+
+// ---- Stoney Bros Arcade hooks (no-ops outside the arcade; see GAME-SPEC.md) ----
+(function () {
+  if (typeof SBSArcade === 'undefined') return;
+  var lastScore = -1, lastWin = -1;
+  setInterval(function () {
+    try {
+      if (scores && scores[0] !== lastScore) { lastScore = scores[0]; SBSArcade.score(lastScore); }
+      if (winningIndex !== lastWin) { if (winningIndex >= 0) SBSArcade.gameOver(); lastWin = winningIndex; }
+    } catch (e) { /* game not ready yet */ }
+  }, 250);
+  SBSArcade.on('pause', function () { try { keysDown.clear(); touchAutoPause(); } catch (e) {} });
+})();
 </script>
 </body>
 </html>

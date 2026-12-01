@@ -396,7 +396,10 @@ function drawBoulder(b){const bx=Math.round(b.x-3),by=Math.round(b.y-10),t=perfo
   if(!cross){sh=BSH.o;col='#77a4f9'}else{sh=Math.floor(t/133.5)%2?BSH.x:BSH.p;col='#f68efa'}
   g.fillStyle=col;for(let r=0;r<5;r++)for(let c=0;c<6;c++)if(sh[r][c]==='#')g.fillRect(bx+c,by+r*2,1,2)}
 const DOORC=['#d9b166','#50ff84','#ee365b','#ffffff','#637572','#4dffff','#f68efa','#77a4f9'];
-function fitCanvas(){const C=S.mode==='cover'||S.mode==='title',B=C||S.mode==='boot',L=!S.arcade||B,h=C?672:(L?224:448),w=C?960:320;if(cv.height!==h||cv.width!==w){cv.width=w;cv.height=h}document.body.classList.toggle('land',L);document.body.classList.toggle('hi',C);const ow=cv.width>=960?cv.width:cv.width*3,oh=cv.width>=960?cv.height:cv.height*3;if(ov.width!==ow||ov.height!==oh){ov.width=ow;ov.height=oh}}
+// Arcade play screens are 640x448 (10:7): the 160x224 playfield sits in the middle (AOX px in) with a panel either side, so every mode fills the cabinet's 10:7 frame.
+const AOX=160;
+function arcL(){return !!S.arcade&&S.mode!=='boot'&&S.mode!=='cover'&&S.mode!=='title'}
+function fitCanvas(){const C=S.mode==='cover'||S.mode==='title',B=C||S.mode==='boot',A=arcL(),L=true,h=C?672:(A?448:224),w=C?960:(A?640:320);if(cv.height!==h||cv.width!==w){cv.width=w;cv.height=h}document.body.classList.toggle('land',L);document.body.classList.toggle('hi',C);const ow=cv.width>=960?cv.width:cv.width*3,oh=cv.width>=960?cv.height:cv.height*3;if(ov.width!==ow||ov.height!==oh){ov.width=ow;ov.height=oh}}
 let _o2g=null;
 // ---- Odyssey2 VDC voice emulation (24-bit shift register, 20 ms frames) ----
 const VDC_FR=.02;
@@ -432,7 +435,7 @@ const DOOR=['#e4ae56','#2bda79','#ff544f','#ffffff','#596b6c','#1eebff','#ffaaff
 const SANS='"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif';
 function otext(s,x,y,col,size,al){size=size||10;const port=cv.height===448,F=size*(port?2:1);
   og.save();og.setTransform(3,0,0,3,0,0);og.font='bold '+F+'px '+SANS;og.textAlign=al;og.textBaseline='alphabetic';og.lineJoin='round';
-  og.lineWidth=F*.22;og.strokeStyle='rgba(0,0,0,.85)';og.strokeText(s,x*2,y*(port?2:1));og.fillStyle=col;og.fillText(s,x*2,y*(port?2:1));og.restore()}
+  og.lineWidth=F*.22;og.strokeStyle='rgba(0,0,0,.85)';const ox=arcL()?AOX:0;og.strokeText(s,x*2+ox,y*(port?2:1));og.fillStyle=col;og.fillText(s,x*2+ox,y*(port?2:1));og.restore()}
 function txt(s,x,y,col,size){otext(s,x,y,col,size,'left')}
 function ctxt(s,y,col,size){otext(s,S._pf?75:80,y,col,size,'center')}
 function draw0(){
@@ -491,12 +494,25 @@ function drawPete(){
 // ---- arcade FX layer ----
 S.fx=[];S.shake=0;
 function burst(x,y,cols,n,sp){if(!S.arcade)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(.3+Math.random())*(sp||40);S.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,life:.45+Math.random()*.4,age:0,col:cols[i%cols.length],s:1+(Math.random()<.3?1:0)})}}
+// Arcade side panels (canvas px, drawn before the playfield): mine-track ties and rails with the wordmark on the left, MINE/STAGE on the right.
+function drawSides(){
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,640,448);
+  for(const x0 of [0,480]){
+    g.fillStyle='#24170d';for(let y=6;y<448;y+=28)g.fillRect(x0+14,y,132,8);       // ties
+    g.fillStyle='#5a4630';g.fillRect(x0+34,0,5,448);g.fillRect(x0+121,0,5,448);    // rails
+    g.fillStyle='#d81818';g.fillRect(x0===0?154:480,0,6,448)}                      // red edge against the playfield wall
+  g.fillStyle='rgba(0,0,0,.78)';g.fillRect(14,24,132,150);g.fillRect(494,24,132,150);
+  g.fillStyle='#d81818';for(const x0 of [14,494]){g.fillRect(x0,24,132,3);g.fillRect(x0,171,132,3)}
+  otext('ALTURAS',-40,31,'#f0e878',9,'center');otext('PETE!',-40,50,'#f0e878',11,'center');otext('ARCADE',-40,70,'#fff',6,'center');
+  otext('MINE',200,29,'#f0e878',6,'center');otext(String(mine),200,60,'#fff',16,'center');otext('STAGE '+((S.stage|0)+1),200,77,'#f0e878',6,'center')
+}
 function fxTick(dt){if(S.shake>0)S.shake=Math.max(0,S.shake-dt);for(const q of S.fx){q.age+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=90*dt}S.fx=S.fx.filter(q=>q.age<q.life)}
 function draw(){
   fitCanvas();og.setTransform(1,0,0,1,0,0);og.clearRect(0,0,ov.width,ov.height);
   if(S.mode==='boot'||S.mode==='cover'){g.setTransform(S.mode==='cover'?3:1,0,0,S.mode==='cover'?3:1,0,0);g.globalAlpha=1;S.mode==='boot'?drawBoot():drawCover();return}
   if(S.mode==='title'){g.setTransform(3,0,0,3,0,0);g.globalAlpha=1;drawTitleHi();return}
-  g.setTransform(2,0,0,S.arcade?2:1,0,0);g.save();if(S.shake>0&&S.arcade)g.translate(Math.round((Math.random()-.5)*4*Math.min(1,S.shake*3)),Math.round((Math.random()-.5)*3*Math.min(1,S.shake*3)));
+  if(arcL())drawSides();
+  g.setTransform(2,0,0,S.arcade?2:1,arcL()?AOX:0,0);g.save();if(S.shake>0&&S.arcade)g.translate(Math.round((Math.random()-.5)*4*Math.min(1,S.shake*3)),Math.round((Math.random()-.5)*3*Math.min(1,S.shake*3)));
   draw0();
   for(const q of S.fx){g.globalAlpha=Math.max(0,1-q.age/q.life);g.fillStyle=q.col;g.fillRect(Math.round(q.x),Math.round(q.y),q.s,q.s)}g.globalAlpha=1;
   // chain glow ring around Pete
@@ -661,11 +677,11 @@ function pollPad(){pad={};const gp=joyPick();
   if(L&&!R)pad.left=1;if(R&&!L)pad.right=1;if(U&&!D)pad.up=1;if(D&&!U)pad.down=1;
   for(let i=0;i<8;i++)if(b(i))pad.fire=1;
   if(b(8)||b(9))pad.start=1}
-function joyDraw(dt){const _sa=S.arcade,_T=S.mode==='title';if(_T){S.arcade=false;g.setTransform(6,0,0,3,0,0)}else g.setTransform(2,0,0,S.arcade?2:1,0,0);try{joyDraw1(dt)}finally{S.arcade=_sa}}
+function joyDraw(dt){const _sa=S.arcade,_T=S.mode==='title';if(_T){S.arcade=false;g.setTransform(6,0,0,3,0,0)}else g.setTransform(2,0,0,S.arcade?2:1,arcL()?AOX:0,0);try{joyDraw1(dt)}finally{S.arcade=_sa}}
 function joyDraw1(dt){
   if(joyMsg){joyMsg.t-=dt;if(joyMsg.t<=0)joyMsg=null;else{g.fillStyle='rgba(0,0,0,.85)';g.fillRect(14,2,132,13);ctxt(joyMsg.text,11,joyMsg.text.includes('UN')?'#ff5050':'#58e888',7)}}
   if(S.mode==='title'){const tj=document.body.classList.contains('touch');ctxt(joyId!==null?'JOYSTICK 1  ONE BUTTON':tj?'TOUCH JOYSTICK  ONE BUTTON':'NO JOYSTICK  USE KEYS',222.6,(joyId!==null||tj)?'#58e888':'#777',4.6)}
-  if(tPaused){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,160,224);ctxt('PAUSED',104,'#ffd23f',14)}
+  if(tPaused){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,160,224);if(arcL()){g.fillRect(-80,0,80,224);g.fillRect(160,0,80,224)}ctxt('PAUSED',104,'#ffd23f',14)}
   if(joyLost){g.fillStyle='rgba(0,0,0,.88)';g.fillRect(8,84,144,56);ctxt('PLUG IN JOYSTICK',106,'#ff5050',9);ctxt('PRESS ANY KEY TO CONTINUE',124,'#aaa',6)}}
 addEventListener('keydown',()=>{joyLost=false});
 // ---- on-screen controls (phones and tablets), laid out like SHOWDOWN: fixed stick on the left, one round FIRE button on the right ----

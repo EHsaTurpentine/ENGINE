@@ -1587,6 +1587,7 @@ function touchButtons() {
   } else if (screen === SCREEN_SELECT) {
     B.push({ l: '1 PLAYER', f: tuiKey('Digit1'), c: 'go' });
     if (arcadeUnlocked) B.push({ l: 'ARCADE', f: tuiKey('Digit3') });
+    if (arcadeEmbedded()) B.push({ l: 'EXIT', f: tuiKey('Escape'), c: 'small' });
   } else if (screen === SCREEN_CONTROLS) {
     if (ctl.editing) arrows();
     else B.push({ l: 'BACK', f: tuiKey('Escape') }, { l: 'NAME', f: tuiKey('KeyN') }, { l: 'OK', f: tuiKey('Enter'), c: 'go' });
@@ -2354,7 +2355,12 @@ function startGame(chosenMode, v) {
 // ------------------------------------------------------------------
 // Stage 0 logic — SELECT GAME screen
 // ------------------------------------------------------------------
+// Stoney Bros Arcade: the bridge's own Esc handling is off (data-esc="off"), so the top-level screen quits to the lobby itself.
+// Outside the arcade SBSArcade.embedded is false and none of this does anything.
+function arcadeEmbedded() { return !!(window.SBSArcade && SBSArcade.embedded); }
 function updateSelect() {
+  if (select.phase === SELECT_IDLE && arcadeEmbedded() &&
+      (keysPressedThisStep.has('Escape') || keysPressedThisStep.has('Backspace') || padEdge.b)) { SBSArcade.quit(); return; }
   if (select.phase === SELECT_IDLE) {
     select.viaPad = !!(padEdge.a || padEdge.b || padEdge.start);        // chose with the controller: offer CONTROLLER next
     if (keysPressedThisStep.has('Digit1') || keysPressedThisStep.has('Numpad1') || padEdge.a || padEdge.start) {

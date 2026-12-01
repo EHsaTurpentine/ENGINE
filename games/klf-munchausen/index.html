@@ -11,7 +11,7 @@
 <meta name="arcade:controls" content="Arrows or WASD move · Enter starts">
 <meta name="arcade:aspect" content="34:25">
 <script src="../sbs-seal.js"></script>
-<script src="https://stoneybrosstudios.com/arcade/arcade-bridge.js"></script>
+<script src="https://stoneybrosstudios.com/arcade/arcade-bridge.js" data-esc="off"></script>
 
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none}
@@ -406,7 +406,7 @@ function overlay(){const hiM=S.mode==='cover'||S.mode==='select',c=hiM?og:g;if(h
   if(joyMsg){joyMsg.t--;if(joyMsg.t<=0)joyMsg=null;else{c.fillStyle='rgba(0,0,0,.85)';c.fillRect(60,2,220,14);c.fillStyle=joyMsg.text.includes('UN')?'#ff5050':'#58e888';c.font=hiM?'bold 9px '+SANS:'bold 10px monospace';c.textAlign='center';c.fillText(joyMsg.text,170,13);c.textAlign='left'}}
   if(tPaused||joyLost){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,0,340,250);c.fillStyle='#ffd23f';c.font=hiM?'bold 16px '+SANS:'bold 18px monospace';c.textAlign='center';c.fillText(joyLost?'PLUG IN JOYSTICK':'PAUSED',170,128);c.textAlign='left'}}
 // ------------------------------------------------------------------ main loop: fixed 60 steps per second
-function tick(){if(S.mode==='boot')stepBoot();else if(S.mode==='cover')updateCover();else if(S.mode==='select')updateSelect();
+function tick(){if(S.mode==='boot')stepBoot();else if(S.mode==='cover')updateCover();else if(S.mode==='select'){if(typed.includes('ESC')&&window.SBSArcade&&SBSArcade.embedded)SBSArcade.quit();else updateSelect()}  /* arcade: Esc on the select screen returns to the lobby (bridge Esc is off); standalone unchanged */
   else if(S.mode==='play'){if(typed.includes('ESC')||edge('start')){S.mode='select';S.selT=0;selectBleep()}else update()}else if(S.mode==='name')updateName();else if(S.mode==='builder')updateBuilder();
   typed=[];prev={};for(const n of ['left','right','up','down','fire','start'])prev[n]=!!press(n)}
 let last=performance.now(),acc=0;

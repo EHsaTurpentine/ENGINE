@@ -3383,5 +3383,11 @@ function frame(now){
 resetGame(1, false);
 requestAnimationFrame(frame);
 </script>
+<script src="../../sbs-seal.js"></script>
+<script>
+/* Stoney Bros Studios seal of approval: shown on the title screen only (see games/sbs-seal.js) */
+(function(){ if(!window.SBSSeal)return; SBSSeal.attach({el:'#c',fx:0.84,fy:0.5,fw:0.12});
+  (function f(){ var t=false; try{ t=!!(state===STATE.TITLE); }catch(e){} SBSSeal.show(t); requestAnimationFrame(f); })(); })();
+</script>
 </body>
 </html>

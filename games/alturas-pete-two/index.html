@@ -10,6 +10,7 @@
 <meta name="arcade:colors" content="#5A2D0C #F0E878">
 <meta name="arcade:controls" content="Arrows or WASD move · Space fires · Enter starts">
 <meta name="arcade:aspect" content="10:7">
+<script src="../sbs-seal.js"></script>
 <script src="https://stoneybrosstudios.com/arcade/arcade-bridge.js"></script>
 
 <style>
@@ -167,6 +168,7 @@ const TPROMPT=["77BBB844A8B750","5DA2ECE6A8A450","77B998A790C720","4522ECF590A42
 function drawCover(){
   g.fillStyle='#000';g.fillRect(0,0,320,224);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(BI.title,80,0,160,224);g.imageSmoothingEnabled=false;
   if(Math.floor(S.coverT/30)%2===0){g.fillStyle='rgba(0,0,0,.72)';rrect(104,150,112,14,5);g.fill();ctxt('PRESS ANY KEY',160.2,'#f6f2e8',7.2)}
+  SBSSeal.cover(g,S.coverT,{id:'c',x:250,y:128,w:52,scale:3});
   if(S.coverT<14)irisBars(1-S.coverT/14)
 }
 function updateCover(dt){S.coverT+=dt*60;
@@ -542,6 +544,7 @@ function drawTitleHi(){
     scen(t,y,sel?'#060c14':(i===1&&!unlocked?'#2c6690':'#165078'),5,1);
     if(sel){g.fillStyle='#060c14';g.beginPath();g.moveTo(107,y-3.2);g.lineTo(107,y+.6);g.lineTo(110,y-1.3);g.closePath();g.fill()}});
   scen('UP/DOWN    START TO PLAY',211.8,'#2a6a98',3.9,1);
+  SBSSeal.still(g,{x:250,y:128,w:52,scale:3});
 }
 function drawTitle(){
   if(S.cursor===1&&unlocked)im2('title2',0,0,160,92);else{const im=IMG.title[0];if(im.complete&&im.naturalWidth){g.imageSmoothingEnabled=true;g.drawImage(im,0,0,160,92)}}

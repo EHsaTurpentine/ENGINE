@@ -12,6 +12,7 @@
 <meta name="arcade:colors" content="#F0541E #FFD23F">
 <meta name="arcade:controls" content="Arrows move · Space fires · M mutes">
 <meta name="arcade:aspect" content="5:7">
+<script src="../sbs-seal.js"></script>
 <script src="https://stoneybrosstudios.com/arcade/arcade-bridge.js" data-esc="off"></script>
 <style>
   html, body {
@@ -4780,6 +4781,7 @@ function update() {
 }
 
 function draw() {
+  SBSSeal.show(screen === SCREEN_TITLE);
   if (screen === SCREEN_BOOT) drawBoot();
   else if (screen === SCREEN_TITLE) drawTitle();
   else if (screen === SCREEN_HISCORE) drawHiscore();
@@ -4843,6 +4845,7 @@ function boot() {
   initInput();
   initMouse();
   initTouch(); setupCanvas();
+  SBSSeal.attach({ el: '#stage', fx: .70, fy: .26, fw: .26 });
   screen = SCREEN_BOOT;
   requestAnimationFrame(loop);
 }

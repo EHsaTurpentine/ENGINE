@@ -812,5 +812,11 @@
   requestAnimationFrame(loop);
 })();
 </script>
+<script src="../sbs-seal.js"></script>
+<script>
+/* Stoney Bros Studios seal of approval: shown on the title screen only (see games/sbs-seal.js) */
+(function(){ if(!window.SBSSeal)return; SBSSeal.attach({el:'#game',fx:0.84,fy:0.5,fw:0.12});
+  (function f(){ var t=false; try{ t=!!(!document.getElementById('overlay').classList.contains('hidden')); }catch(e){} SBSSeal.show(t); requestAnimationFrame(f); })(); })();
+</script>
 </body>
 </html>

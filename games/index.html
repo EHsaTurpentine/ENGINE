@@ -16,7 +16,7 @@ html,body{margin:0;background:#000;color:#f6f2e8;min-height:100%}
 body{font-family:var(--sans);display:flex;flex-direction:column;align-items:center;padding:6vh 1rem 4rem;-webkit-tap-highlight-color:transparent}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .header{width:min(480px,86vw);image-rendering:pixelated;display:block;margin-bottom:.4rem}
-.sub{font:700 clamp(11px,2.6vw,14px)/1.2 var(--sans);letter-spacing:.32em;color:#777;margin:0 0 3rem;text-align:center}
+.sub{display:block;width:min(435px,78vw);height:auto;image-rendering:pixelated;margin:.8rem 0 3rem}
 .shelf{width:min(1180px,94vw);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:2.4rem 2rem;align-items:start}
 .box{display:block;cursor:pointer;color:inherit;outline:none;position:relative;transition:transform .18s ease}
 .art{position:relative;aspect-ratio:450/369;border:4px solid var(--plate);border-radius:3px;overflow:hidden;background:#000}
@@ -45,7 +45,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);whi
 <a class="archive-back" href="../" aria-label="Back to ENGINE²">&#8592; ENGINE</a>
 
 <img class="header" src="hub/header.png" alt="Multi-mode game cartridge by ENGINE — ENGINE²">
-<p class="sub">SELECT GAME</p>
+<canvas class="sub" id="select-game" width="87" height="7" role="img" aria-label="SELECT GAME"></canvas>
 
 <main class="shelf" id="shelf"></main>
 <p class="hint" id="hint">UP/DOWN · LEFT/RIGHT · START TO PLAY</p>
@@ -58,7 +58,16 @@ const GAMES=[
   {title:'K.L.F. MÜNCHÄÜSËN',tag:'Chomp the münchïës, dodge the Münchërs, and never let the truth spoil a good story!',href:'klf-munchausen/',art:'hub/art_klf.jpg',cart:'hub/cart_klf.png'},
   {title:'ESTO PERPETUA',tag:'Run, gun and rocket across the canyon, and never trust a man in star-spangled leather!',href:'esto-perpetua/',art:'hub/art_esto.jpg',cart:'hub/cart_esto.png'},
   {title:'BALLING!',tag:'Set ’em up + knock ’em down + if you lose you get The Cue!',href:'balling/',art:'hub/art_balling.jpg',cart:'hub/cart_balling.png'},
+  {title:'HOLELING!',tag:'You get what you get, but you get to throw a fit!',href:'holeling/',art:'hub/art_holeling.jpg',cart:'hub/cart_holeling.png'},
 ];
+/* the console's own SELECT GAME lettering (7x7 pixel glyphs from the boot screen); colours are dealt at random on every load */
+(function(){const F={S:'0111110 1100011 1100000 0111110 0000011 1100011 0111110',E:'1111111 1100000 1100000 1111100 1100000 1100000 1111111',
+  L:'1100000 1100000 1100000 1100000 1100000 1100000 1111111',C:'0111110 1100011 1100000 1100000 1100000 1100011 0111110',
+  T:'0111111 0001100 0001100 0001100 0001100 0001100 0001100',G:'0111110 1100011 1100000 1100000 1100111 1100011 0111111',
+  A:'0011100 0110110 1100011 1100011 1111111 1100011 1100011',M:'1100011 1110111 1111111 1101011 1100011 1100011 1100011'};
+  const INK=['#39f27b','#deae5a','#6aa1ff','#ff99ff','#31ffff','#ffffff','#ff4052'],g=document.getElementById('select-game').getContext('2d');let last='';
+  [...'SELECT GAME'].forEach((ch,i)=>{if(ch===' ')return;const pool=INK.filter(c=>c!==last);g.fillStyle=last=pool[Math.floor(Math.random()*pool.length)];
+    F[ch].split(' ').forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')g.fillRect(i*8+x,y,1,1)}))})})();
 const shelf=document.getElementById('shelf');
 GAMES.forEach((g,i)=>{const a=document.createElement('div');a.className='box';a.tabIndex=0;a.setAttribute('role','link');a.setAttribute('aria-label','Play '+g.title);a.dataset.href=g.href;
   a.innerHTML='<div class="art"><img class="cover" src="'+g.art+'" alt="" loading="lazy"><img class="cart" src="'+g.cart+'" alt=""></div>'+

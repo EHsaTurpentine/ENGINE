@@ -6,7 +6,12 @@
 <meta property="og:title" content="BALLING!">
 <meta property="og:description" content="Set 'em up + knock 'em down + if you lose you get The Cue!">
 <meta property="og:image" content="screenshot.png">
+<meta name="arcade:marquee" content="BALLING!">
+<meta name="arcade:colors" content="#083CD5 #DEAE5A">
+<meta name="arcade:controls" content="Space rolls · Left or Right adds English · 1-4 players">
+<meta name="arcade:aspect" content="34:25">
 <script src="../sbs-seal.js"></script>
+<script src="https://stoneybrosstudios.com/arcade/arcade-bridge.js" data-esc="off"></script>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none}
 body{display:flex;align-items:center;justify-content:center;--ar:1.36}
@@ -236,6 +241,7 @@ function pollPad(){pad={};const gp=joyPick();
   const hat=gp.axes[9];if(gp.mapping!=='standard'&&hat!==undefined&&hat>=-1.01&&hat<=1.01){const i=Math.round((hat+1)*3.5);if([0,1,7].includes(i))U=true;if([1,2,3].includes(i))Rr=true;if([3,4,5].includes(i))D=true;if([5,6,7].includes(i))L=true}
   if(L&&!Rr)pad.left=1;if(Rr&&!L)pad.right=1;if(U&&!D)pad.up=1;if(D&&!U)pad.down=1;for(let i=0;i<8;i++)if(b(i))pad.fire=1;if(b(8)||b(9))pad.start=1}
 addEventListener('keydown',()=>{joyLost=false});
+addEventListener('keydown',e=>{if(tPaused){setPause(false);typed=[];keys={};e.stopImmediatePropagation();e.preventDefault()}},true);
 let tOn=false,tPaused=false,tJoyId=-1,tFireId=-1;const tuiEl=document.getElementById('tui'),joyEl=document.getElementById('joy'),joyKnob=joyEl.querySelector('.jk');let tPauseBtn=null;
 function touchEnable(){if(tOn)return;tOn=true;document.body.classList.add('touch')}
 try{if(window.matchMedia&&matchMedia('(pointer: coarse)').matches)touchEnable()}catch(e){}
@@ -272,13 +278,23 @@ function overlay(){const hiM=S.mode==='cover'||S.mode==='select',c=hiM?og:g;if(h
   if(joyMsg){joyMsg.t--;if(joyMsg.t<=0)joyMsg=null;else{c.fillStyle='rgba(0,0,0,.85)';c.fillRect(60,2,220,14);c.fillStyle=joyMsg.text.includes('UN')?'#ff5050':'#58e888';c.font=hiM?'bold 9px '+SANS:'bold 10px monospace';c.textAlign='center';c.fillText(joyMsg.text,170,13);c.textAlign='left'}}
   if(tPaused||joyLost){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,0,340,250);c.fillStyle='#ffd23f';c.font=hiM?'bold 16px '+SANS:'bold 18px monospace';c.textAlign='center';c.fillText(joyLost?'PLUG IN JOYSTICK':'PAUSED',170,128);c.textAlign='left'}}
 // ------------------------------------------------------------------ main loop: fixed 60 steps per second
-function tick(){if(S.mode==='boot')stepBoot();else if(S.mode==='cover')updateCover();else if(S.mode==='select')updateSelect();
+function tick(){if(S.mode==='boot')stepBoot();else if(S.mode==='cover')updateCover();else if(S.mode==='select'){if(typed.includes('ESC')&&!S.step&&window.SBSArcade&&SBSArcade.embedded)SBSArcade.quit();else updateSelect()}  /* arcade: Esc on the first select step returns to the lobby */
+ 
   else if(S.mode==='play'){if(typed.includes('ESC')||typed.includes('MENU')||edge('start'))toSelect();else update()}else if(S.mode==='name')updateName();
   typed=[];prev={};for(const n of ['left','right','up','down','fire','start'])prev[n]=!!press(n)}
-let last=performance.now(),acc=0;
+let last=performance.now(),acc=0,padWas=false;
 function frame(t){acc+=Math.min(.1,(t-last)/1000);last=t;pollPad();
+  if(tPaused&&pad.fire&&!padWas)setPause(false);padWas=!!pad.fire;
   if(tPaused||joyLost)acc=0;let n=0;while(acc>=1/60&&n<4){acc-=1/60;tick();n++}
   draw();overlay();requestAnimationFrame(frame)}
 if(location.hash==='#test'){window.BAL={S:()=>S,tick,newGame,keys,typed:t=>typed.push(t),hi:()=>hi,draw:()=>{draw();overlay()},stop:()=>{tPaused=true}}}
+// ---- Stoney Bros Arcade hooks (no-ops outside the arcade; see GAME-SPEC.md) ----
+(function(){
+  if(typeof SBSArcade==='undefined')return;
+  var last=-1;
+  setInterval(function(){try{if(!S.scores)return;var sc=S.over?Math.max.apply(null,S.scores):S.scores[S.p];if(sc!==last){last=sc;SBSArcade.score(sc)}}catch(e){}},250);
+  var _fg=finishGame;finishGame=function(){try{SBSArcade.score(Math.max.apply(null,S.scores));SBSArcade.gameOver()}catch(e){}_fg()};
+  SBSArcade.on('pause',function(){try{if(S.mode==='play')setPause(true)}catch(e){}});
+})();
 requestAnimationFrame(frame);
 </script></body></html>

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>SHOWDOWN IN 2026 A.D.</title>
+<title>SHOWDOWN IN 2026 A.D.!</title>
 <meta name="description" content="Two cowboys, ten bullets, and a canyon full of trees. A Showdown in 2100 AD tribute that gets stranger the longer you play.">
-<meta property="og:title" content="SHOWDOWN IN 2026 A.D.">
+<meta property="og:title" content="SHOWDOWN IN 2026 A.D.!">
 <meta property="og:description" content="Two cowboys, ten bullets, and a canyon full of trees. A Showdown in 2100 AD tribute that gets stranger the longer you play.">
 <meta property="og:image" content="screenshot.png">
 <meta name="arcade:marquee" content="SHOWDOWN">
@@ -3916,6 +3916,8 @@ function bootDecode(k) {
 const BOOT_CART_X = 38, BOOT_CONS_X = 4, BOOT_CONS_Y = 140, BOOT_SLOT_Y = 145;
 function drawBootCart(cy) {
   ctx.drawImage(bootDecode('cart'), BOOT_CART_X, Math.round(cy));
+  ctx.fillStyle = '#c99f50';                             // the label's exclamation mark
+  for (const y of [43, 44, 46]) ctx.fillRect(BOOT_CART_X + 50, Math.round(cy) + y, 1, 1);
 }
 
 function drawBootConsole(press) {
@@ -4001,6 +4003,11 @@ function titleDecode() {
     p += n;
   }
   x.fillStyle = '#000'; x.fillRect(0, 0, a.w, 9);          // header line is laid on at 3x in present()
+  // name line gets its exclamation mark: recentred 2px left to make room
+  const nm = x.getImageData(20, 198, 120, 9), d = nm.data;
+  let end = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 110) end = Math.max(end, (i / 4) % 120);
+  x.fillStyle = '#000'; x.fillRect(20, 198, 120, 9); x.putImageData(nm, 18, 198);
+  x.fillStyle = '#f6f2e8'; x.fillRect(18 + end + 2, 199, 1, 5); x.fillRect(18 + end + 2, 205, 1, 1);
   titleCanvas = c; return c;
 }
 function updateTitle() {
@@ -4533,7 +4540,7 @@ function drawReel() {
     drawCountdownPips(mid, sy + 3);
     if (c.kind === 'death') line((p1Name ? p1Name + ' ' : 'YOUR ') + 'DEATH #' + (reel.order.length - reel.cur), sy + 14, PLAYER_BODY[0]);
     else line(who + ' KILL #' + (reel.order.length - reel.cur), sy + 14, PLAYER_BODY[c.owner]);
-    line('SHOWDOWN IN 2026 AD', sy + 24, COLOR.white);
+    line('SHOWDOWN IN 2026 AD!', sy + 24, COLOR.white);
     line('CAPTURES COURTESY', sy + 34, CREDIT_COL);
     drawEngineQR(PLAYFIELD_W - 34, TOTAL_H - 34);
   } else {

@@ -32,7 +32,7 @@ body.touch #joy{display:block}
 #joy .jb::after{content:'';position:absolute;top:50%;left:14%;right:14%;height:2px;margin-top:-1px;background:rgba(138,106,80,.55)}
 #joy .jk{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:#f0541e;border:3px solid #ffd23f;box-shadow:0 0 0 3px #000;z-index:1}
 @media (orientation:portrait){
- body.touch{padding-bottom:170px}
+ body.touch{padding-bottom:170px;align-items:flex-end}
  body.touch canvas{width:min(100vw,calc((100dvh - 170px)*var(--ar)));height:auto}
  #joy{left:calc(14px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom))}
  #tui{left:0;right:0;bottom:0;padding:8px 12px calc(12px + env(safe-area-inset-bottom)) 176px;flex-wrap:wrap;justify-content:space-between;align-items:center}
@@ -266,6 +266,10 @@ function joyZone(e){if(e.pointerType!=='touch'||!tOn||tJoyId!==-1)return false;i
 addEventListener('pointerdown',e=>{if(!joyZone(e))return;e.preventDefault();tJoyId=e.pointerId;joyStart(e)},{passive:false});
 addEventListener('pointermove',e=>{if(e.pointerId===tJoyId){e.preventDefault();joyMove(e)}},{passive:false});
 ['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{if(e.pointerId===tJoyId)joyReset()}));
+/* whole right side of the picture is a big FIRE pad (hold = hold the button); the buttons stay for anyone who likes them */
+function fireZone(e){if(e.pointerType!=='touch'||!tOn||tFireId!==-1||tPaused)return false;if(S.mode!=='play'&&S.mode!=='cue')return false;if(e.target.closest&&e.target.closest('button'))return false;return e.clientX>=innerWidth*.55}
+addEventListener('pointerdown',e=>{if(!fireZone(e))return;e.preventDefault();tFireId=e.pointerId;touch.fire=touch.start=1;const fb=tuiEl.querySelector('.fire');if(fb)fb.classList.add('dn')},{passive:false});
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{if(e.pointerId===tFireId){tFireId=-1;touch.fire=touch.start=0;const fb=tuiEl.querySelector('.fire');if(fb)fb.classList.remove('dn')}}));
 function setPause(on){tPaused=on;if(tPauseBtn)tPauseBtn.textContent=on?'RESUME':'PAUSE';if(on){joyReset();touch.fire=touch.start=0;stopVoice()}}
 (function(){tPauseBtn=document.createElement('button');tPauseBtn.className='tb small';tPauseBtn.textContent='PAUSE';tPauseBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();setPause(!tPaused)});
   const fb=document.createElement('button');fb.className='tb fire';fb.textContent='FIRE';

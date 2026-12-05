@@ -4020,7 +4020,17 @@ function drawTitle() {
   ctx.drawImage(titleDecode(), 0, 0);
   ctx.fillStyle = '#000'; ctx.fillRect(0, 207, PLAYFIELD_W, TOTAL_H - 207);   // tagline, over the one baked into the art
   drawCenter('REACH FOR THE SKY!', 208, '#e8853c');
-  drawCenter('OR WHATEVER ELSE HANDY!', 216, '#e8853c');
+  {                                                        // line 2: punctuation the glyph set lacks is drawn here
+    const line = "(+ GRAB WHATEVER'S HANDY!)", x0 = Math.floor((PLAYFIELD_W - textWidth(line)) / 2);
+    const mark = { '(': ['00010','00100','00100','00100','00100','00100','00010'], ')': ['01000','00100','00100','00100','00100','00100','01000'],
+                   '+': ['00000','00100','00100','11111','00100','00100','00000'], "'": ['00100','00100','01000','00000','00000','00000','00000'] };
+    [...line].forEach((ch, i) => {
+      const x = x0 + i * GLYPH_ADV;
+      if (!mark[ch]) { drawText(ch, x, 216, '#e8853c'); return; }
+      ctx.fillStyle = '#e8853c';
+      mark[ch].forEach((row, y) => { for (let c = 0; c < 5; c++) if (row[c] === '1') ctx.fillRect(x + c, 216 + y, 1, 1); });
+    });
+  }
   if (Math.floor(titleT / 30) % 2 === 0) {
     const w = TITLE_PROMPT.w, ox = Math.floor((PLAYFIELD_W - w) / 2), oy = 180;
     ctx.fillStyle = '#000'; ctx.fillRect(ox - 3, oy - 3, w + 6, TITLE_PROMPT.h + 6);

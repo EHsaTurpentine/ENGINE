@@ -4018,6 +4018,11 @@ function updateTitle() {
 }
 function drawTitle() {
   ctx.drawImage(titleDecode(), 0, 0);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 207, PLAYFIELD_W, TOTAL_H - 207);   // tagline, over the one baked into the art
+  drawCenter('REACH FOR THE SKY, OR FOR', 208, '#e8853c');
+  const cx = Math.floor((PLAYFIELD_W - textWidth('REACH FOR THE SKY, OR FOR')) / 2) + 17 * GLYPH_ADV;
+  ctx.fillStyle = '#e8853c'; ctx.fillRect(cx + 1, 213, 2, 2); ctx.fillRect(cx, 215, 2, 1);   // comma (not in the glyph set)
+  drawCenter('WHATEVER ELSE IS HANDY!', 216, '#e8853c');
   if (Math.floor(titleT / 30) % 2 === 0) {
     const w = TITLE_PROMPT.w, ox = Math.floor((PLAYFIELD_W - w) / 2), oy = 180;
     ctx.fillStyle = '#000'; ctx.fillRect(ox - 3, oy - 3, w + 6, TITLE_PROMPT.h + 6);

@@ -6,7 +6,12 @@
 <meta property="og:title" content="HOLELING!">
 <meta property="og:description" content="You get what you get, but you get to throw a fit!">
 <meta property="og:image" content="screenshot.png">
+<meta name="arcade:marquee" content="HOLELING!">
+<meta name="arcade:colors" content="#0B6B1E #FFFFFF">
+<meta name="arcade:controls" content="Arrows walk · Hold Space to swing · Esc backs out">
+<meta name="arcade:aspect" content="34:25">
 <script src="../sbs-seal.js"></script>
+<script src="https://stoneybrosstudios.com/arcade/arcade-bridge.js" data-esc="off"></script>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none}
 body{display:flex;align-items:center;justify-content:center;--ar:1.36}
@@ -203,13 +208,14 @@ function drawName(){R(0,0,340,250,'#000');txt('HIGH SCORE',90,50,'#fff');txt(Str
   const n=S.nm;for(let i=0;i<6;i++){const c=n.slots[i]?NC[n.slots[i]]:'?';if(!(i===n.pos&&Math.floor(n.t/8)%2))txt(c,122+16*i,150,'#fff')}R(122+16*n.pos,168,14,2,'#fff')}
 // ------------------------------------------------------------------ SELECT GAME: PLAYERS ?
 function toSelect(){stopVoice();S.mode='select';S.selT=0;selectBleep()}
-function updateSelect(){S.selT++;if(!S.num)S.num=1;for(const ch of typed)if(/^[1-4]$/.test(ch))return toPad(+ch);
+function updateSelect(){if(typed.includes('ESC')&&window.SBSArcade&&SBSArcade.embedded)return SBSArcade.quit();  /* arcade: Esc here returns to the lobby */
+  S.selT++;if(!S.num)S.num=1;for(const ch of typed)if(/^[1-4]$/.test(ch))return toPad(+ch);
   if(edge('left')||edge('down')){S.num=(S.num+2)%4+1;sqSeq([[500,40]],.05)}if(edge('right')||edge('up')){S.num=S.num%4+1;sqSeq([[500,40]],.05)}
   if((edge('fire')||edge('start'))&&S.selT>8)toPad(S.num)}
 // like the original, this is a controller game: say so, and wait for one (pad or on-screen stick) before hole 1
 function toPad(n){S.mode='pad';S.num=n;S.padT=0}
 function updatePad(){S.padT++;if(typed.includes('ESC')||typed.includes('MENU'))return toSelect();
-  if(S.padT>20&&(pad.fire||touch.fire)&&edge('fire'))newGame(1,S.num)}
+  if(S.padT>20&&(pad.fire||touch.fire||keys.fire)&&edge('fire'))newGame(1,S.num)}
 
 // ------------------------------------------------------------------ boot intro + cover (shared with SHOWDOWN / ALTURAS PETE)
 let bootPoke=false;const bootDust=[];const BT={SLAM:100,PRESS:172,POWER:205,SWITCH:228};const bEase=t=>t*t*(3-2*t);
@@ -255,7 +261,7 @@ function drawPad(){R(0,0,340,250,'#000');hiArt();const tj=document.body.classLis
   og.fillStyle='rgba(0,0,0,.82)';orr(70,96,180,54,6);og.fill();
   ocen('CONTROLLER REQUIRED',111,'#ffd23c',10,1);
   ocen('Like the original, this game is played',122,'#f6f2e8',5.4,0);ocen('with a joystick and one button.',129,'#f6f2e8',5.4,0);
-  if(Math.floor(S.padT/30)%2===0)ocen(tj?'PRESS THE ON-SCREEN BUTTON':on?'PRESS THE BUTTON TO TEE OFF':'CONNECT ONE AND PRESS ITS BUTTON',142,'#58e888',5.6,1);
+  if(Math.floor(S.padT/30)%2===0)ocen(tj?'PRESS THE ON-SCREEN BUTTON':on?'PRESS THE BUTTON TO TEE OFF':'PRESS ITS BUTTON, OR SPACE',142,'#58e888',5.6,1);
   ocen('HOLELING!',196.1,'#060c14',12.5,1);ocen(S.num+(S.num>1?' PLAYERS':' PLAYER')+'    NINE HOLES    PAR 36',206,'#165078',5,1);hiJoyLine()}
 function draw(){g.setTransform(1,0,0,1,0,0);if(ovDirty&&S.mode!=='cover'&&S.mode!=='select'&&S.mode!=='pad'){ovClear();ovDirty=false}
   if(S.mode==='boot')drawBoot();else if(S.mode==='cover')drawCover();else if(S.mode==='select')drawSelect();else if(S.mode==='pad')drawPad();
@@ -320,5 +326,13 @@ function frame(t){acc+=Math.min(.1,(t-last)/1000);last=t;pollPad();
   if(tPaused||joyLost)acc=0;let n=0;while(acc>=1/60&&n<4){acc-=1/60;tick();n++}
   draw();overlay();requestAnimationFrame(frame)}
 if(location.hash==='#test'){window.GLF={S:()=>S,tick,newGame,keys,typed:t=>typed.push(t),hi:()=>hi,draw:()=>{draw();overlay()},stop:()=>{tPaused=true}}}
+// ---- Stoney Bros Arcade hooks (no-ops outside the arcade; see GAME-SPEC.md) ----
+(function(){
+  if(typeof SBSArcade==='undefined')return;
+  var last=-1;
+  setInterval(function(){try{if(S.mode!=='play'||!S.cards)return;var sc=total(S.p)+(S.phase==='holed'||S.phase==='over'?0:S.strokes);if(sc!==last){last=sc;SBSArcade.score(sc)}}catch(e){}},250);
+  var _fg=finishGame;finishGame=function(){_fg();try{SBSArcade.score(Math.min.apply(null,S.cards.map(function(c,i){return total(i)})));SBSArcade.gameOver()}catch(e){}};
+  SBSArcade.on('pause',function(){try{if(S.mode==='play')setPause(true)}catch(e){}});
+})();
 requestAnimationFrame(frame);
 </script></body></html>

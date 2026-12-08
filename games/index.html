@@ -62,6 +62,7 @@ const GAMES=[
   {title:'DEALINGLING!',tag:'Feeling lucky, sweetheart? That’s adorable!',href:'dealingling/',art:'hub/art_dealingling.jpg',cart:'hub/cart_dealingling.png'},
   {title:'FLINGLING!',tag:'Pull it back, let it rip, and never apologize!',href:'flingling/',art:'hub/art_flingling.jpg',cart:'hub/cart_flingling.png'},
   {title:'SBG TENNIS!',tag:'Love means nothing. Hit it anyway!',href:'sbg-tennis/',art:'hub/art_sbgtennis.jpg',cart:'hub/cart_sbgtennis.png'},
+  {title:'QUESTS FOR THE THING!',tag:'Ten rings, twenty-three castles, and one very patient hourglass.',href:'quests-for-the-thing/',art:'hub/art_quests.jpg',cart:'hub/cart_quests.png'},
 ];
 /* the console's own SELECT GAME lettering (7x7 pixel glyphs from the boot screen); colours are dealt at random on every load */
 (function(){const F={S:'0111110 1100011 1100000 0111110 0000011 1100011 0111110',E:'1111111 1100000 1100000 1111100 1100000 1100000 1111111',
@@ -96,7 +97,7 @@ function cols(){const t=boxes.map(b=>b.offsetTop);return t.filter(v=>v===t[0]).l
 function move(d){if(sel<0)return setSel(0,true);const c=cols();setSel(sel+({left:-1,right:1,up:-c,down:c}[d]),true)}
 addEventListener('keydown',e=>{const d={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down'}[e.code];
   if(d){e.preventDefault();move(d)}else if((e.code==='Enter'||e.code==='Space')&&sel>=0){e.preventDefault();launch(boxes[sel].dataset.href)}
-  else if(/^Digit[1-9]$/.test(e.code)){const i=+e.code.slice(5)-1;if(boxes[i]){setSel(i);launch(boxes[i].dataset.href)}}});
+  else if(/^Digit[0-9]$/.test(e.code)){const i=(+e.code.slice(5)||10)-1;if(boxes[i]){setSel(i);launch(boxes[i].dataset.href)}}});
 let prev={},padSeen=false;
 (function poll(){const gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(p=>p&&p.connected);
   if(gp){if(!padSeen){padSeen=true;document.getElementById('hint').textContent='JOYSTICK 1 · ONE BUTTON · FIRE TO PLAY'}

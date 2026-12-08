@@ -8,7 +8,7 @@
 <meta property="og:image" content="screenshot.png">
 <meta name="arcade:marquee" content="DEALINGLING!">
 <meta name="arcade:colors" content="#24D6FF #FF2CAA">
-<meta name="arcade:controls" content="Number keys or Up/Down set the bet · Space bets or hits · N stands">
+<meta name="arcade:controls" content="Blackjack: Up/Down bet, Space hits, N stands · Slots: arrows move, Space drops a coin">
 <meta name="arcade:aspect" content="34:25">
 <script src="../sbs-seal.js"></script>
 <script src="https://stoneybrosstudios.com/arcade/arcade-bridge.js" data-esc="off"></script>
@@ -53,6 +53,7 @@ body.touch #joy{display:block}
 </style></head><body><div id="stg"><canvas id="c" width="340" height="250"></canvas><canvas id="ov" width="1020" height="750"></canvas><div id="hint"></div></div><div id="tui"></div><div id="joy"><div class="jb"></div><div class="jk"></div></div>
 <script>
 /* DEALINGLING! - an ENGINE² homage to the Odyssey² cartridge Las Vegas Blackjack! (1978). CLASSIC mode, 1 or 2 players.
+   Game 3 is the Casino Slot Machine! cartridge (1980), 1-4 players.
    Rules, timing, screen layout and sounds were measured from the original ROM in the real O2EM core run headless (see DESIGN.md).
    Screen is O2EM's 340x250 frame. 60 steps per second. */
 'use strict';
@@ -91,7 +92,7 @@ function renderProg(prog,frames){const c=ac(),sr=c.sampleRate,n=Math.ceil(frames
     const per=sr/((aa&0x20)?CLK_FAST:CLK_SLOW);acc+=1;
     while(acc>=per){acc-=per;let fb=pat&1;pat>>>=1;if(aa&0x10){fb^=(pat>>4)&1;pat=(pat&~0x8000)|(fb<<15)}pat|=fb<<23}}
   return b}
-const SND={},PROG={"key":[[0,28,113,199,0],[0,28,113,199,239],[2,null,0,0,0]],"card":[[0,1,16,0,0],[0,1,1,16,215],[3,null,0,0,0],[5,1,1,16,0],[5,1,16,0,223],[6,null,0,0,0]],"shuffle":[[0,28,113,199,0],[0,1,1,16,215],[4,null,0,0,0],[6,1,1,16,0],[6,1,16,0,223],[7,null,0,0,0],[8,1,16,0,0],[8,1,16,0,220],[9,null,0,0,0],[12,1,16,0,0],[12,1,1,16,215],[14,null,0,0,0],[16,1,1,16,0],[16,1,16,0,220],[18,null,0,0,0],[21,1,16,0,0],[21,1,16,0,223],[22,null,0,0,0],[24,1,16,0,0],[24,1,16,0,223],[25,null,0,0,0],[26,1,16,0,0],[26,1,16,0,220],[27,null,0,0,0],[30,1,16,0,0],[30,1,1,16,215],[32,null,0,0,0],[34,1,1,16,0],[34,1,16,0,220],[36,null,0,0,0],[39,1,16,0,0],[39,1,16,0,223],[40,null,0,0,0],[42,1,16,0,0],[42,1,16,0,223],[43,null,0,0,0],[44,1,16,0,0],[44,1,16,0,220],[45,null,0,0,0],[48,1,16,0,0],[48,1,1,16,215],[50,null,0,0,0],[52,1,1,16,0],[52,1,16,0,220],[54,null,0,0,0],[57,1,16,0,0],[57,1,16,0,223],[58,null,0,0,0],[60,1,16,0,0],[60,1,16,0,223],[61,null,0,0,0],[62,1,16,0,0],[62,1,16,0,220],[63,null,0,0,0],[66,1,16,0,0],[66,1,1,16,215],[68,null,0,0,0],[70,1,1,16,0],[70,1,16,0,220],[72,null,0,0,0],[75,1,16,0,0],[75,1,16,0,223],[76,null,0,0,0],[78,1,16,0,0],[78,1,16,0,223],[79,null,0,0,0],[80,1,16,0,0],[80,1,16,0,220],[81,null,0,0,0],[84,1,16,0,0],[84,1,1,16,215],[86,null,0,0,0],[88,1,1,16,0],[88,1,16,0,220],[90,null,0,0,0],[93,1,16,0,0],[93,1,16,0,223],[94,null,0,0,0],[96,1,16,0,0],[96,1,16,0,223],[97,null,0,0,0],[98,1,16,0,0],[98,1,16,0,220],[99,null,0,0,0],[102,1,16,0,0],[102,1,1,16,215],[104,null,0,0,0],[106,1,1,16,0],[106,1,16,0,220],[108,null,0,0,0],[111,1,16,0,0],[111,1,16,0,223],[112,null,0,0,0],[114,1,16,0,0],[114,1,16,0,223],[115,null,0,0,0],[116,1,16,0,0],[116,1,16,0,220],[117,null,0,0,0],[120,1,16,0,0]],"tie":[[0,1,16,0,0],[0,85,85,85,239],[5,null,0,0,0]],"bust":[[0,1,16,0,235],[18,null,0,0,201],[28,null,0,0,231],[46,null,0,0,197],[56,null,0,0,0]],"lose":[[0,1,16,0,0],[0,51,51,51,207],[16,null,0,0,0],[16,0,15,255,207],[36,null,0,0,0]],"blackjack":[[0,1,16,0,0],[0,1,1,16,215],[3,null,0,0,0],[3,3,240,63,207],[8,null,0,0,0],[8,28,113,199,207],[13,null,0,0,0],[13,3,240,63,239],[18,null,0,0,0],[18,28,113,199,239],[23,null,0,0,0],[23,85,85,85,239],[28,null,0,0,0]],"win":[[0,0,15,255,0],[0,3,240,63,239],[5,null,0,0,0],[5,28,113,199,239],[10,null,0,0,0],[10,85,85,85,239],[15,null,0,0,0]]};   // the original's own sound-register writes
+const SND={},PROG={"key":[[0,28,113,199,0],[0,28,113,199,239],[2,null,0,0,0]],"card":[[0,1,16,0,0],[0,1,1,16,215],[3,null,0,0,0],[5,1,1,16,0],[5,1,16,0,223],[6,null,0,0,0]],"shuffle":[[0,28,113,199,0],[0,1,1,16,215],[4,null,0,0,0],[6,1,1,16,0],[6,1,16,0,223],[7,null,0,0,0],[8,1,16,0,0],[8,1,16,0,220],[9,null,0,0,0],[12,1,16,0,0],[12,1,1,16,215],[14,null,0,0,0],[16,1,1,16,0],[16,1,16,0,220],[18,null,0,0,0],[21,1,16,0,0],[21,1,16,0,223],[22,null,0,0,0],[24,1,16,0,0],[24,1,16,0,223],[25,null,0,0,0],[26,1,16,0,0],[26,1,16,0,220],[27,null,0,0,0],[30,1,16,0,0],[30,1,1,16,215],[32,null,0,0,0],[34,1,1,16,0],[34,1,16,0,220],[36,null,0,0,0],[39,1,16,0,0],[39,1,16,0,223],[40,null,0,0,0],[42,1,16,0,0],[42,1,16,0,223],[43,null,0,0,0],[44,1,16,0,0],[44,1,16,0,220],[45,null,0,0,0],[48,1,16,0,0],[48,1,1,16,215],[50,null,0,0,0],[52,1,1,16,0],[52,1,16,0,220],[54,null,0,0,0],[57,1,16,0,0],[57,1,16,0,223],[58,null,0,0,0],[60,1,16,0,0],[60,1,16,0,223],[61,null,0,0,0],[62,1,16,0,0],[62,1,16,0,220],[63,null,0,0,0],[66,1,16,0,0],[66,1,1,16,215],[68,null,0,0,0],[70,1,1,16,0],[70,1,16,0,220],[72,null,0,0,0],[75,1,16,0,0],[75,1,16,0,223],[76,null,0,0,0],[78,1,16,0,0],[78,1,16,0,223],[79,null,0,0,0],[80,1,16,0,0],[80,1,16,0,220],[81,null,0,0,0],[84,1,16,0,0],[84,1,1,16,215],[86,null,0,0,0],[88,1,1,16,0],[88,1,16,0,220],[90,null,0,0,0],[93,1,16,0,0],[93,1,16,0,223],[94,null,0,0,0],[96,1,16,0,0],[96,1,16,0,223],[97,null,0,0,0],[98,1,16,0,0],[98,1,16,0,220],[99,null,0,0,0],[102,1,16,0,0],[102,1,1,16,215],[104,null,0,0,0],[106,1,1,16,0],[106,1,16,0,220],[108,null,0,0,0],[111,1,16,0,0],[111,1,16,0,223],[112,null,0,0,0],[114,1,16,0,0],[114,1,16,0,223],[115,null,0,0,0],[116,1,16,0,0],[116,1,16,0,220],[117,null,0,0,0],[120,1,16,0,0]],"tie":[[0,1,16,0,0],[0,85,85,85,239],[5,null,0,0,0]],"bust":[[0,1,16,0,235],[18,null,0,0,201],[28,null,0,0,231],[46,null,0,0,197],[56,null,0,0,0]],"lose":[[0,1,16,0,0],[0,51,51,51,207],[16,null,0,0,0],[16,0,15,255,207],[36,null,0,0,0]],"blackjack":[[0,1,16,0,0],[0,1,1,16,215],[3,null,0,0,0],[3,3,240,63,207],[8,null,0,0,0],[8,28,113,199,207],[13,null,0,0,0],[13,3,240,63,239],[18,null,0,0,0],[18,28,113,199,239],[23,null,0,0,0],[23,85,85,85,239],[28,null,0,0,0]],"win":[[0,0,15,255,0],[0,3,240,63,239],[5,null,0,0,0],[5,28,113,199,239],[10,null,0,0,0],[10,85,85,85,239],[15,null,0,0,0]],"slot_turn":[[0,3,240,63,207],[5,28,113,199,207],[10,3,240,63,239],[15,28,113,199,239],[20,85,85,85,239],[25,null,0,0,0]],"slot_blip":[[0,28,113,199,239],[2,null,0,0,0]],"slot_coin":[[0,28,113,199,239],[3,85,85,85,239],[7,null,0,0,0]],"slot_tick":[[0,15,15,15,239],[2,51,51,51,239],[5,null,0,0,0]],"slot_pay":[[0,28,113,199,239],[4,null,0,0,0],[8,51,51,51,239],[14,85,85,85,239],[22,null,0,0,0],[27,28,113,199,239],[29,15,15,15,239],[33,null,0,0,0]]};   // the original's own sound-register writes
 function buildSounds(){for(const k in PROG){const p=PROG[k];SND[k]=renderProg(p,p[p.length-1][0]+2)}}
 let voice=null,voiceEnd=0;
 function play(name){const priority=true;try{const c=ac();if(!SND.key)buildSounds();const now=c.currentTime;
@@ -129,7 +130,7 @@ function shuffled(){const d=[];for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push(
 // ---- a tiny script queue: later(wait,fn) runs fn after `wait` frames; steps run strictly in order
 function later(w,f){S.q.push([w,f])}
 function runQueue(){let guard=0;while(S.q.length&&guard++<8){if(S.q[0][0]>0){S.q[0][0]--;return}S.q.shift()[1]()}}
-function newGame(n){S.mode='play';S.rep={};S.table=false;S.n=n;S.bank=[1000,1000];S.bet=[0,0];S.deck=[];S.dealt=99;S.q=[];S.ask=null;S.over=false;S.hand=0;S.f=0;S.turn=order()[0];betScreen(false)}
+function newGame(n){S.mode='play';S.game='bj';S.sl=null;S.rep={};S.table=false;S.n=n;S.bank=[1000,1000];S.bet=[0,0];S.deck=[];S.dealt=99;S.q=[];S.ask=null;S.over=false;S.hand=0;S.f=0;S.turn=order()[0];betScreen(false)}
 function betScreen(){S.phase='bet';S.bi=0;S.turn=order()[0];S.betLabel=true;S.ask=null}
 // ---------------- betting
 function typeDigit(d){const p=S.turn;S.bet[p]=(S.bet[p]*10+d)%10000;play('key')}
@@ -199,7 +200,7 @@ function updateAsk(){const a=S.ask;a.t++;if(a.t<T.ask)return;          // the "?
   for(const ch of typed){if(ch==='Y')return answer(true);if(ch==='N')return answer(false)}
   if(edge('no'))return answer(false);if(fired())return answer(true)}
 // ---------------- per frame
-function update(){S.f++;
+function update(){if(S.game==='slot')return updateSlot();S.f++;
   if(S.phase==='bet')updateBet();
   else if(S.phase==='over'){if(++S.overT>90&&(fired()||typed.includes('ENTER')))newGame(S.n)}
   else if(S.ask)updateAsk();
@@ -213,7 +214,7 @@ function word(s,vx,y,col,step){for(let i=0;i<s.length;i++){const ch=s[i]==='O'?'
 function drawCard(c,slot,vy,faceDown){const vx=12+32*slot,x=2*vx-4,y=vy-16;R(x,y,32,48,BJC.card);if(!faceDown)chr(GL(c.r),vx2x(vx),vy,(c.s&1)?BJC.red:BJC.black)}
 function money(v,p,y){const s=String(v);for(let i=0;i<s.length;i++){const k=CS.indexOf(s[i]);if(k>=0)chr(k,vx2x((p?140:60))-16*(s.length-1-i),y,BJC.pc[p])}}
 const blinkQ=()=>Math.floor((S.ask.t-T.ask)/T.blinkOn)%2===0;
-function drawPlay(){
+function drawPlay(){if(S.game==='slot')return drawSlot();
   if(S.table&&S.phase!=='bet'&&S.phase!=='over'){R(0,0,340,250,BJC.felt);
     if(S.msg)word(S.msg,52,56,BJC.shuffle);
     S.d.forEach((c,i)=>drawCard(c,i,DEALY,i===1&&S.hole));
@@ -236,9 +237,141 @@ function hint(items,p,title){const yn=title==='DOUBLE'?['Double','No']:title==='
 // ------------------------------------------------------------------ SELECT GAME: number of players (the cartridge's "PLAYERS ?")
 function toSelect(){stopVoice();S.mode='select';S.selT=0;S.q=[];selectBleep()}
 function updateSelect(){S.selT++;if(S.cur===undefined)S.cur=0;
-  for(const ch of typed)if(ch==='1'||ch==='2')return newGame(+ch);
-  if(edge('up')||edge('down')||edge('left')||edge('right')){S.cur^=1;sqSeq([[500,40]],.05)}
-  if((edge('fire')||edge('start'))&&S.selT>8)newGame(S.cur+1)}
+  for(const ch of typed)if(ch>='1'&&ch<='3'&&ch.length===1)return choose(+ch-1);
+  const d=(edge('down')||edge('right'))?1:(edge('up')||edge('left'))?2:0;if(d){S.cur=(S.cur+d)%3;sqSeq([[500,40]],.05)}
+  if((edge('fire')||edge('start'))&&S.selT>8)choose(S.cur)}
+function choose(i){S.cur=i;if(i===2)newSlot();else newGame(i+1)}
+
+// ------------------------------------------------------------------ SLOT MACHINE: the Casino Slot Machine! cartridge (1980) as game 3, measured from its ROM
+// reel strips, symbol shapes and pay rules are read straight from the ROM; the stop mechanics are a line-for-line port of its timer code.
+const SL_R=[[0x37,0x77,0x57,0x27,0x47,0x37,0x87,0x67,0x37,0x27,0x67,0x47,0x37,0x47,0x77,0x47,0x37,0x47,0x67,0x47],
+            [0x27,0x47,0x27,0x87,0x27,0x57,0x67,0x57,0x27,0x37,0x57,0x77,0x47,0x57,0x27,0x67,0x37,0x27,0x57,0x77],
+            [0x57,0x37,0x47,0x57,0x37,0x97,0x57,0x77,0x57,0x47,0x37,0x57,0x47,0x57,0x87,0x97,0x57,0x77,0x57,0x67]];
+const SL_CHERRY=0x27,SL_ORANGE=0x37,SL_PLUM=0x47,SL_BELL=0x57,SL_BAR=0x67,SL_MELON=0x77,SL_SEVEN=0x87,SL_LEMON=0x97;
+const SL_SYM={0x27:['#ff4052','2010183c3c3c18'],0x37:['#deae5a','00183c7e7e3c18'],0x47:['#ff99ff','00183c3c3c1800'],0x57:['#6aa1ff','18183c3c7eff18'],
+              0x67:['#5a6d6a','0000ffffff0000'],0x77:['#39f27b','003c7effff7e3c'],0x87:['#ffffff','7e7e6030180c06'],0x97:['#deae5a','003c7e7e3c0000']};
+const SL_PAY3={0x37:10,0x47:14,0x57:18,0x77:100,0x67:100};
+function slotCoins(a,b,c){                       // one line, left to right
+  if(a!==b)return a===SL_CHERRY?3:0;
+  if(c===a&&a===SL_SEVEN)return 200;
+  if((c===a||c===SL_BAR)&&SL_PAY3[a])return SL_PAY3[a];
+  return a===SL_CHERRY?8:0}
+const SL_LINES=[[0,0,0],[1,1,1],[2,2,2],[0,1,2],[2,1,0]];      // top, middle, bottom, diagonal "\", diagonal "/" (row for each reel)
+const SL_BETS=[10,25,100];                       // cents
+const SL_MARK=[[28,36],[28,86],[28,132],[126,154],[28,154]];   // character positions of the five line markers
+// arrow stops: 0 bet · 1-3 left rows · 4 left diagonal "/" · 5-7 handle top/middle/bottom · 8 right diagonal "\"
+const SL_POS=[[53,164],[16,32],[16,82],[16,128],[16,154],[128,32],[128,82],[128,128],[112,154]];
+const SL_LINEAT={1:0,2:1,3:2,4:4,8:3};
+const SL_MOVE=[{left:4,right:8},{down:2,right:5},{up:1,down:3,right:6},{up:2,down:4,right:7},{up:3,right:8},
+               {down:6,left:1},{up:5,down:7,left:2},{up:6,left:3},{up:7,left:4}];
+// ---- reels
+function slReels(){return{off:0,b:0,c:0,n:0,e:0,pos:[0,0,0],o:[0,0,0]}}
+function slAdv(r,i,v){r.o[i]=v&15;if(r.o[i]===15)r.pos[i]=(r.pos[i]+1)%20}
+function slLater(r){if(r.n===0){slAdv(r,1,r.off);slAdv(r,2,r.off)}else if(r.n===1)slAdv(r,2,r.off)}
+function slStep(r,rand16){                       // one video frame of a spin
+  if(r.n>=3)return;
+  r.off=(r.off+1)&255;const k=r.off&15,a=r.n;r.o=[0,1,2].map(i=>i<r.n?8:k);
+  r.e=(r.e+1)&255;
+  if(r.e===255){r.e=254;
+    if(Math.abs((r.c&15)-8)<4){r.e=rand16();r.n++;r.c=k;r.b=0;r.o[a]=8;slLater(r);return}}   // reel stops only when its symbol is near centre
+  const th=r.e>=0xA0?6:r.e>=0x80?5:r.e>=0x70?3:r.e>=0x60?1:0;
+  if(!th){r.c=k;slAdv(r,a,k)}
+  else if(r.b++>=th){r.b=0;r.c=(r.c+1)&255;slAdv(r,a,r.c)}
+  else r.o[a]=r.c&15;
+  slLater(r)}
+const slSym=(r,reel,row)=>SL_R[reel][(r.pos[reel]+row)%20];
+const slLineCoins=(r,i)=>slotCoins(...SL_LINES[i].map((row,reel)=>slSym(r,reel,row)));
+const rand16=()=>rnd(16);
+// ---- game
+function newSlot(n){const players=n||0;
+  S.mode='play';S.game='slot';S.n=1;S.bank=null;S.over=false;S.turn=0;S.ask=null;S.q=[];
+  S.sl={players,p:0,money:[0,0,0,0],bet:[0,0,0,0],reels:slReels(),arrow:0,coins:[0,0,0,0,0],win:[0,0,0,0,0],phase:'spin',t:0,pull:99,owe:0,payT:0,rep:{}};
+  S.sl.reels.off=rnd(256);
+  if(players)play('slot_blip')}
+function slPlayers(n){S.sl.players=n;play('slot_blip')}
+function slTurn(){const s=S.sl;s.phase='bet';s.arrow=0;s.coins=[0,0,0,0,0];s.win=[0,0,0,0,0];play('slot_turn')}
+function slCoin(){const s=S.sl,i=SL_LINEAT[s.arrow];if(i===undefined||s.coins[i])return;
+  s.coins[i]=1;s.money[s.p]-=SL_BETS[s.bet[s.p]];play('slot_coin')}
+function slBetStep(d){const s=S.sl,b=Math.max(0,Math.min(2,s.bet[s.p]+d));s.bet[s.p]=b;play('slot_blip')}
+function slPull(){const s=S.sl;if(s.arrow<5||s.arrow>7)return;const r=s.reels;r.n=0;r.b=0;s.phase='spin';s.t=0;s.pull=0;play('slot_blip')}
+function slStopped(){const s=S.sl;s.phase='done';s.t=0;s.owe=0;
+  for(let i=0;i<5;i++){const c=slLineCoins(s.reels,i);s.win[i]=c?1:0;if(c&&s.coins[i])s.owe+=c}   // every winning line flashes, paid or not
+  s.payT=0}
+function slMove(d){const s=S.sl;
+  if(s.arrow===0&&(d==='up'||d==='down')){slBetStep(d==='up'?1:-1);return}
+  if(d==='down'&&s.arrow>=5&&s.arrow<=7){slPull();return}               // pull the stick toward you: the handle goes
+  if(d==='up'&&s.arrow===8){s.arrow=7;play('slot_blip');return}
+  const to=SL_MOVE[s.arrow][d];if(to!==undefined){s.arrow=to;play('slot_blip')}}
+const slGo=()=>edge('fire')||edge('start')||typed.includes('ENTER');
+function updateSlot(){const s=S.sl;S.f++;
+  if(!s.players){for(const ch of typed)if(/^[1-4]$/.test(ch))slPlayers(+ch);                // "PLAYERS 1 2 3 4"
+    if(!s.players){s.pick=s.pick||1;const d=edge('right')?1:edge('left')?-1:0;if(d){s.pick=(s.pick-1+d+4)%4+1;play('slot_blip')}if(s.f>8&&slGo())slPlayers(s.pick)}}
+  s.f=(s.f||0)+1;
+  if(s.pull<99)s.pull++;
+  if(s.phase==='spin'){const hurry=s.players&&(press('fire')||keys.fire)&&s.pull>44&&s.t>20?4:1;     // not in the original: hold FIRE to hurry
+    for(let k=0;k<hurry&&s.reels.n<3;k++){if((s.reels.o[2]&15)===0)play('slot_tick');slStep(s.reels,rand16)}
+    s.t++;if(s.reels.n>=3&&s.players)slStopped();return}
+  if(s.phase==='done'){
+    const fast=s.t>20&&press('fire')?6:1;
+    for(let k=0;k<fast;k++){s.t++;
+      if(s.owe){const q=s.payT%39;if(q===4)play('slot_pay');if(q===31){s.money[s.p]+=SL_BETS[s.bet[s.p]];s.owe--}s.payT++;if(!s.owe)s.doneAt=s.t}}
+    if(!s.owe&&s.t>20&&s.t-(s.doneAt||0)>20&&(edge('fire')||typed.includes('ENTER'))){s.doneAt=0;
+      if(s.demo)s.p=(s.p+1)%s.players;s.demo=true;slTurn()}
+    return}
+  // betting: the stick moves the arrow, FIRE drops a coin on a line
+  for(const d of ['up','down','left','right']){if(press(d)){s.rep[d]=(s.rep[d]||0)+1;const t=s.rep[d];if(t===1||(t>24&&t%10===0)){slMove(d);if(s.phase!=='bet')return}}else s.rep[d]=0}
+  if(edge('fire')||typed.includes('ENTER'))slCoin()}
+// ---- mouse and tap (not in the original)
+function slTap(x,y){const s=S.sl;if(!s)return;
+  if(!s.players){if(y>188&&y<224){const n=Math.floor((x-168)/32)+1;if(n>=1&&n<=4)slPlayers(n)}return}
+  if(s.phase==='done'){if(!s.owe)typed.push('ENTER');return}
+  if(s.phase!=='bet')return;
+  const hit=(cx,cy,w,h)=>x>=cx&&x<cx+w&&y>=cy&&y<cy+h;
+  if(s.arrow===0&&hit(100,156,140,32)){s.bet[s.p]=(s.bet[s.p]+1)%3;play('slot_blip');return}
+  if(hit(264,16,60,136)){if(s.arrow<5||s.arrow>7)s.arrow=7;slPull();return}
+  const spots=[[1,40,22],[2,40,70],[3,40,118],[4,40,148],[8,236,148]];
+  for(const [a,cx,cy] of spots)if(hit(cx,cy,48,28)){s.arrow=a;slCoin();return}}
+// ---- picture (same coordinates as the original frame)
+function slChr(code,vx,y,col){chr(code,2*vx+4,y,col)}
+function slSymbol(code,x,y,off){const [col,hex]=SL_SYM[code];g.fillStyle=col;
+  for(let r=0;r<8;r++){const i=1+off+r;if(i<9||i>15)continue;const b=parseInt(hex.substr(2*(i-9),2),16);
+    for(let c=0;c<8;c++)if(b>>c&1)g.fillRect(x+2*c,y+2*r,2,2)}}
+const SL_G={'P':15,'L':14,'A':CS.indexOf('A'),'Y':CS.indexOf('Y'),'E':CS.indexOf('E'),'R':CS.indexOf('R'),'S':CS.indexOf('S')};
+function slWord(str,vx,col){for(let i=0;i<str.length;i++){const ch=str[i];if(ch===' ')continue;const k=ch==='-'?40:ch==='+'?16:ch==='.'?39:ch==='$'?11:/\d/.test(ch)?+ch:CS.indexOf(ch);slChr(k,vx+8*i,198,col)}}
+function drawSlot(){const s=S.sl,W='#ffffff',Y='#deae5a';R(0,0,340,250,'#009918');
+  const h=(x,y,w)=>R(x,y,w,3,W),v=(x,y0,y1)=>R(x,y0,4,y1-y0,W);
+  // cabinet
+  h(84,24,164);h(84,144,164);v(84,24,194);v(244,24,194);
+  for(const y of [48,72,96,120])for(const x of [84,148,212])h(x,y,36);
+  for(const y of [27,75,123])for(const x of [116,148,180,212])v(x,y,y+21);
+  h(20,192,292);h(20,216,292);v(20,195,216);v(308,195,216);
+  // handle: drops 24 every 4 frames, waits, comes back
+  const p=s.pull,top=24+24*(p<4?0:p<20?Math.min(4,p>>2):p<32?4:Math.max(0,4-((p-28)>>2)));
+  h(276,top,36);h(276,144,36);v(276,top,147);v(308,top,147);
+  // reels
+  for(let reel=0;reel<3;reel++)for(let row=0;row<3;row++)slSymbol(slSym(s.reels,reel,row),94+64*reel,30+48*row,s.reels.o[reel]&15);
+  // line markers, coins; winning lines flash white
+  const flash=s.phase==='done'&&Math.floor(s.t/8)%2===0;
+  for(let i=0;i<5;i++){const [vx,y]=SL_MARK[i],col=flash&&s.win[i]?W:Y;
+    if(s.coins[i])slChr(49,vx,y-6,col);
+    else if(i<3){R(2*vx+4,y,16,4,col)}else slChr(i===3?59:46,vx,y,col)}
+  // bet amount, arrow
+  const bet='$'+(SL_BETS[s.bet[s.p]]/100).toFixed(2);for(let i=0;i<bet.length;i++){const ch=bet[i];slChr(ch==='$'?11:ch==='.'?39:+ch,61+8*i,164,Y)}
+  const [ax,ay]=SL_POS[s.arrow];slChr(54,ax,ay,'#ff4052');
+  // bottom bar
+  const C='#31ffff';
+  if(!s.players){slWord('PLAYERS',17,C);for(let n=1;n<=4;n++)slWord(String(n),82+16*(n-1),n===(s.pick||1)&&Math.floor(s.f/16)%2===0?W:C)}
+  else{slWord('PLAYER'+(s.p+1),17,C);const m=s.money[s.p],a=Math.min(99999,Math.abs(m));
+    slWord((m<0?'-':'+')+'$'+String(Math.floor(a/100)).padStart(3,'0')+'.'+String(a%100).padStart(2,'0'),82,m<0?'#ff4052':C)}
+  slHint()}
+function slHint(){const s=S.sl,go=key('Space','A','FIRE'),stick=key('Arrows','Stick','Stick');
+  const H=items=>hintHTML=items.map(([k,l])=>(k?'<span><kbd>'+k+'</kbd>':'<span>')+l+'</span>').join('');
+  if(!s.players)H([[key('1–4','Stick','Stick'),'Players'],[go,'Start']]);
+  else if(s.phase==='bet'){if(s.arrow===0)H([['↕','Bet size'],['↔','Go to the lines'],['',tOn?'or tap a line':'or click a line']]);
+    else if(s.arrow>=5&&s.arrow<=7)H([['↓','Pull the handle'],['↔','Lines']]);else H([[go,'Drop a coin'],[stick,'Move · handle is on the right']])}
+  else if(s.phase==='spin')H([[go,'Hold to hurry']]);
+  else if(s.owe)H([[go,'Hold to hurry the payout']]);
+  else H([[go,s.demo?(s.players>1?'Player '+((s.p+1)%s.players+1):'Next pull'):'Begin']])}
 
 // ------------------------------------------------------------------ boot intro + cover (shared with SHOWDOWN / ALTURAS PETE)
 let bootPoke=false;const bootDust=[];const BT={SLAM:100,PRESS:172,POWER:205,SWITCH:228};const bEase=t=>t*t*(3-2*t);
@@ -276,12 +409,12 @@ function drawCover(){R(0,0,340,250,'#000');hiArt();
   if(window.SBSSeal)SBSSeal.cover(og,S.coverT,{id:'c',x:248,y:120,w:54,scale:3});
   if(S.coverT<14)hiIris(1-S.coverT/14)}
 function drawSelect(){R(0,0,340,250,'#000');hiArt();const cur=S.cur||0;
-  ocen('SELECT GAME',190.2,'#060c14',7.6,1);
-  ['1   ONE PLAYER','2   TWO PLAYERS'].forEach((t,i)=>{const y=198.2+i*6.6,sel=i===cur;
-    if(sel){og.fillStyle='rgba(6,40,80,.22)';orr(103,y-4.4,114,6,3);og.fill()}
-    ocen(t,y,sel?'#060c14':'#165078',5,1);
-    if(sel){og.fillStyle='#060c14';og.beginPath();og.moveTo(107,y-3.2);og.lineTo(107,y+.6);og.lineTo(110,y-1.3);og.closePath();og.fill()}});
-  ocen('UP/DOWN PLAYERS    START TO PLAY',211.8,'#2a6a98',3.9,1);
+  ocen('SELECT GAME',189.6,'#060c14',7.6,1);
+  ['1   BLACKJACK - ONE PLAYER','2   BLACKJACK - TWO PLAYERS','3   SLOT MACHINE'].forEach((t,i)=>{const y=195.6+i*5.8,sel=i===cur;
+    if(sel){og.fillStyle='rgba(6,40,80,.22)';orr(98,y-4.2,124,5.6,2.8);og.fill()}
+    ocen(t,y,sel?'#060c14':'#165078',4.6,1);
+    if(sel){og.fillStyle='#060c14';og.beginPath();og.moveTo(101,y-3.2);og.lineTo(101,y+.4);og.lineTo(104,y-1.4);og.closePath();og.fill()}});
+  ocen('UP/DOWN GAME    START TO PLAY',212.6,'#2a6a98',3.9,1);
   if(window.SBSSeal)SBSSeal.still(og,{x:248,y:120,w:54,scale:3});
   hiJoyLine()}
 function draw(){g.setTransform(1,0,0,1,0,0);if(ovDirty&&S.mode!=='cover'&&S.mode!=='select'){ovClear();ovDirty=false}
@@ -337,19 +470,21 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.mode==='
 function overlay(){const hiM=S.mode==='cover'||S.mode==='select',c=hiM?og:g;if(hiM)og.setTransform(3,0,0,3,0,0);
   if(joyMsg){joyMsg.t--;if(joyMsg.t<=0)joyMsg=null;else{c.fillStyle='rgba(0,0,0,.85)';c.fillRect(60,2,220,14);c.fillStyle=joyMsg.text.includes('UN')?'#ff5050':'#58e888';c.font=hiM?'bold 9px '+SANS:'bold 10px monospace';c.textAlign='center';c.fillText(joyMsg.text,170,13);c.textAlign='left'}}
   if(tPaused||joyLost){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,0,340,250);c.fillStyle='#ffd23f';c.font=hiM?'bold 16px '+SANS:'bold 18px monospace';c.textAlign='center';c.fillText(joyLost?'PLUG IN JOYSTICK':'PAUSED',170,128);c.textAlign='left'}}
+cv.parentElement.addEventListener('pointerdown',e=>{if(S.mode!=='play'||S.game!=='slot'||tPaused)return;const b=cv.getBoundingClientRect();
+  slTap((e.clientX-b.left)*340/b.width,(e.clientY-b.top)*250/b.height)});
 // ------------------------------------------------------------------ main loop: fixed 60 steps per second
 function tick(){if(S.mode==='boot')stepBoot();else if(S.mode==='cover')updateCover();
-  else if(S.mode==='select'){if(typed.includes('ESC')&&window.SBSArcade&&SBSArcade.embedded)SBSArcade.quit();else if(typed.includes('ENTER')&&S.selT>8)newGame((S.cur||0)+1);else updateSelect()}
+  else if(S.mode==='select'){if(typed.includes('ESC')&&window.SBSArcade&&SBSArcade.embedded)SBSArcade.quit();else if(typed.includes('ENTER')&&S.selT>8)choose(S.cur||0);else updateSelect()}
   else if(S.mode==='play'){if(typed.includes('ESC')||typed.includes('MENU')||edge('start'))toSelect();else update()}
   typed=[];prev={};for(const n of ['left','right','up','down','fire','start','no'])prev[n]=!!press(n)}
 let last=performance.now(),acc=0;
 function frame(t){acc+=Math.min(.1,(t-last)/1000);last=t;pollPad();
   if(tPaused||joyLost)acc=0;let n=0;while(acc>=1/60&&n<4){acc-=1/60;tick();n++}
   draw();overlay();requestAnimationFrame(frame)}
-if(location.hash==='#test'){window.BJ={S:()=>S,tick,newGame,keys,typed:t=>typed.push(t),draw:()=>{draw();overlay()},stop:()=>{tPaused=true},total,outcome}}
+if(location.hash==='#test'){window.BJ={S:()=>S,tick,newGame,newSlot,slStep,slReels,slStopped,slotCoins,keys,typed:t=>typed.push(t),draw:()=>{draw();overlay()},stop:()=>{tPaused=true},total,outcome}}
 // ---- Stoney Bros Arcade hooks (no-ops outside the arcade) ----
 (function(){if(typeof SBSArcade==='undefined')return;let last=null,done=false;
-  setInterval(()=>{try{if(!S.bank||S.mode!=='play')return;const sc=S.n===2?Math.max(S.bank[0],S.bank[1]):S.bank[order()[0]];
+  setInterval(()=>{try{if(!S.bank||S.game!=='bj'||S.mode!=='play')return;const sc=S.n===2?Math.max(S.bank[0],S.bank[1]):S.bank[order()[0]];
     if(sc!==last){last=sc;SBSArcade.score(sc)}if(S.over&&!done)SBSArcade.gameOver();done=!!S.over}catch(e){}},250);
   SBSArcade.on('pause',()=>{try{if(S.mode==='play')setPause(true)}catch(e){}});
 })();

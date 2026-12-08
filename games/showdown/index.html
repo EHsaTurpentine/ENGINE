@@ -768,6 +768,11 @@ function kdRatio(k, d) { return (d === 0 ? k : k / d).toFixed(2); }
 let hitHead = false;
 let variant = 'classic';               // 'classic' (10 bullets, first to 10) or 'arcade' (lives, points, trick shots)
 let arcadeUnlocked = false;
+// GUNFIGHTER (the game's European name): a bare-bones one-player duel played the way the ROM does it. Unlocked by clearing
+// ARCADE stage 3. No ammo limit, no reload trees, no melee finales, no special modes: four shared bullet slots, the angle table,
+// bounces, trees, first to 10.
+let gunfighter = false, gunfighterUnlocked = false, gfJustUnlocked = false;
+const GF_KEY = 'showdown2026.gunfighter', GF_LEVEL = 1, GF_TREE = 0;
 let justUnlocked = false;
 const UNLOCK_KEY = 'showdown2026.arcade';
 const ammo = [AMMO_MAX, AMMO_MAX];
@@ -1599,6 +1604,7 @@ function touchButtons() {
   } else if (screen === SCREEN_SELECT) {
     B.push({ l: '1 PLAYER', f: tuiKey('Digit1'), c: 'go' });
     if (arcadeUnlocked) B.push({ l: 'ARCADE', f: tuiKey('Digit3') });
+    if (gunfighterUnlocked) B.push({ l: 'GUNFIGHTER', f: tuiKey('Digit4') });
     if (arcadeEmbedded()) B.push({ l: 'EXIT', f: tuiKey('Escape'), c: 'small' });
   } else if (screen === SCREEN_CONTROLS) {
     if (ctl.editing) arrows();
@@ -2228,7 +2234,9 @@ function drawHudArcade() {
 }
 
 function drawStageClear() {
-  centerBox([{ t: 'STAGE CLEAR!', c: COLOR.white }, { t: 'BONUS +' + stageBonus, c: COLOR.tan }, { t: 'STAGE ' + stage + ' GET READY', c: COLOR.cyan }], 29);
+  const rows = [{ t: 'STAGE CLEAR!', c: COLOR.white }, { t: 'BONUS +' + stageBonus, c: COLOR.tan }, { t: 'STAGE ' + stage + ' GET READY', c: COLOR.cyan }];
+  if (gfJustUnlocked) rows.push({ t: 'GUNFIGHTER UNLOCKED', c: TREE_COLORS[(roundStateTimer >> 3) % TREE_COLORS.length] });
+  centerBox(rows, gfJustUnlocked ? 40 : 29);
 }
 
 function drawTrick() {
@@ -2272,6 +2280,10 @@ function stageClear() {
   addPoints(0, bonus);
   stageBonus = bonus;
   stage += 1;
+  if (stage >= 4 && !demo && !gunfighterUnlocked) {            // clearing stage 3 unlocks GUNFIGHTER
+    gunfighterUnlocked = true; gfJustUnlocked = true;
+    try { localStorage.setItem(GF_KEY, '1'); } catch (e) { /* blocked */ }
+  }
   ai.level = Math.min(ai.level + 1, AI_LEVELS.length - 1);
   lives[1] = LIVES_START;
   streak[0] = 0; streak[1] = 0;
@@ -2306,9 +2318,11 @@ function beginRound() {
   resetBullets();
   rollObstacles();
   assignOwnTrees();
-  ammo[0] = AMMO_MAX; ammo[1] = AMMO_MAX; reloadFlash[0] = 0; reloadFlash[1] = 0;
+  ammo[0] = ammo[1] = gunfighter ? 999 : AMMO_MAX; reloadFlash[0] = 0; reloadFlash[1] = 0;
+  if (gunfighter) for (let k = 0; k < obstacles.length; k++) { obstacles[k].color = GF_TREE; obstacles[k].owner = -1; }   // plain trees, no reload trees
   aiReset();   // Stage 8
-  roundHits = 0; melee = null; rollColvin(); rollPainter(); rollJudge();
+  roundHits = 0; melee = null;
+  if (gunfighter) { colvin = false; painterMode = false; judgeMode = false; } else { rollColvin(); rollPainter(); rollJudge(); }
   struck[0] = false; struck[1] = false;
   hitElapsed = 0;
   roundNumber += 1;
@@ -2319,7 +2333,7 @@ function beginRound() {
 }
 
 function setupGame() {
-  ai.level = 0;
+  ai.level = gunfighter ? GF_LEVEL : 0;
   if (!demo) reelReset(true);
   players[0] = makePlayer(0);
   players[1] = makePlayer(1);
@@ -2329,7 +2343,7 @@ function setupGame() {
   lives[0] = LIVES_START; lives[1] = LIVES_START;
   nextExtra[0] = EXTRA_LIFE_EVERY; nextExtra[1] = EXTRA_LIFE_EVERY;
   streak[0] = 0; streak[1] = 0;
-  stage = 1; trick = null; justUnlocked = false;
+  stage = 1; trick = null; justUnlocked = false; gfJustUnlocked = false;
   headshots[0] = 0; headshots[1] = 0; kd[0] = 0; kd[1] = 0;
   roundNumber = 0;
   colvinRound = (Math.random() < COLVIN_ODDS) ? 1 + Math.floor(Math.random() * 10) : 0;
@@ -2358,8 +2372,8 @@ function setScreen(name) {
 
 function startGame(chosenMode, v) {
   musicStop();   // Stage 7: title loop ends when a game begins
-  if (v) variant = v;
-  mode = (variant === 'arcade') ? 1 : chosenMode;      // arcade is a one-player (vs player 2) mode
+  if (v) { variant = (v === 'gunfighter') ? 'classic' : v; gunfighter = (v === 'gunfighter'); }
+  mode = (variant === 'arcade' || gunfighter) ? 1 : chosenMode;      // arcade is a one-player (vs player 2) mode
   setupGame();
   setScreen(SCREEN_PLAY);
 }
@@ -2383,6 +2397,11 @@ function updateSelect() {
     } else if (keysPressedThisStep.has('Digit2') || keysPressedThisStep.has('Numpad2') || padEdge.b) {
       select.phase = SELECT_CHOOSE;
       select.choice = 2; select.v = 'classic'; select.shown = '2';
+      sfx('select');
+      select.countdown = SELECT_BEAT_FRAMES;
+    } else if (gunfighterUnlocked && (keysPressedThisStep.has('Digit4') || keysPressedThisStep.has('Numpad4'))) {
+      select.phase = SELECT_CHOOSE;
+      select.choice = 1; select.v = 'gunfighter'; select.shown = '4';
       sfx('select');
       select.countdown = SELECT_BEAT_FRAMES;
     } else if (arcadeUnlocked && (keysPressedThisStep.has('Digit3') || keysPressedThisStep.has('Numpad3'))) {
@@ -3137,6 +3156,7 @@ function finShake(m) {                     // screen-shake amplitude for the two
   return a;
 }
 function checkMelee() {
+  if (gunfighter) return;                    // GUNFIGHTER: figures simply stand in each other's way
   if (melee || struck[0] || struck[1]) return;
   const a = players[0], b = players[1];
   if (rectsOverlap(a.x, a.y, FIG_W, FIG_H, b.x, b.y, FIG_W, FIG_H)) {
@@ -3448,7 +3468,7 @@ function landPlayerHit(shooter, victim, bullet, isMelee) {
   hitHead = head;
   scores[shooter] += 1;
   kd[shooter] += 1;
-  if (mode === 1 && !demo) { careerKD[shooter === 0 ? 0 : 1] += 1; saveKD(); }
+  if (mode === 1 && !demo && !gunfighter) { careerKD[shooter === 0 ? 0 : 1] += 1; saveKD(); }
   roundHits += 1;
   struck[victim] = true;
   players[victim].anim.hitT = 0;          // start the spin-and-fall animation
@@ -3521,11 +3541,11 @@ function tryFire(index, ctrl) {
   }
   if (slot === null) return;   // all 4 slots busy: this press is ignored
   const p = players[index];
-  if (variant === 'classic' && ammo[index] <= 0) {      // empty: dry click (rate-limited)
+  if (variant === 'classic' && !gunfighter && ammo[index] <= 0) {      // empty: dry click (rate-limited)
     if (!(p.anim.dryT > 0)) { sfx('click'); p.anim.dryT = 18; }
     return;
   }
-  if (variant === 'classic') ammo[index] -= 1;
+  if (variant === 'classic' && !gunfighter) ammo[index] -= 1;
   const angle = pickAimAngle(index, ctrl);
   slot.live = true;
   slot.owner = index;                                 // Stage 3: who fired it (SELF_HIT check)
@@ -3812,9 +3832,11 @@ function drawHudClassic() {
   const w1 = bigNumW(k1, 13), w2 = bigNumW(k2, 13);
   drawBigNum(k1, 3, 2, PLAYER_BODY[0], 13, false);
   drawBigNum(k2, PLAYFIELD_W - 3 - w2, 2, PLAYER_BODY[1], 13, false);
-  drawAmmoMini(3 + w1 + 3, 4, ammo[0], PLAYER_BODY[0], false);
-  drawAmmoMini(PLAYFIELD_W - 3 - w2 - 3 - 14, 4, ammo[1], PLAYER_BODY[1], true);
-  const t = 'FIRST TO ' + KILLS_TO_WIN;
+  if (!gunfighter) {
+    drawAmmoMini(3 + w1 + 3, 4, ammo[0], PLAYER_BODY[0], false);
+    drawAmmoMini(PLAYFIELD_W - 3 - w2 - 3 - 14, 4, ammo[1], PLAYER_BODY[1], true);
+  }
+  const t = gunfighter ? 'GUNFIGHTER' : 'FIRST TO ' + KILLS_TO_WIN;
   drawText(t, Math.floor((PLAYFIELD_W - textWidth(t)) / 2), 3, COLOR.tan);
   drawText('ROUND ' + roundNumber, Math.floor((PLAYFIELD_W - textWidth('ROUND ' + roundNumber)) / 2), 13, '#3a6d73');
   ctx.fillStyle = COLOR.border;
@@ -4061,6 +4083,7 @@ function updateReplay() {
   if (k.has('KeyK') && reelAvailable()) { enterReel(); return; }
   if (k.has('Digit1') || k.has('Numpad1') || k.has('Enter') || k.has('NumpadEnter') || k.has('Space') || padEdge.a || padEdge.start) { sfx('select'); startGame(mode); }
   else if (arcadeUnlocked && (k.has('Digit3') || k.has('Numpad3'))) { sfx('select'); startGame(1, 'arcade'); }
+  else if (gunfighterUnlocked && (k.has('Digit4') || k.has('Numpad4'))) { sfx('select'); startGame(1, 'gunfighter'); }
   else if (k.has('Digit2') || k.has('Numpad2') || k.has('Escape') || k.has('Backspace') || padEdge.b || hs.t > HS_REPLAY_TIMEOUT_STEPS) setScreen(SCREEN_SELECT);
 }
 
@@ -4082,7 +4105,7 @@ function drawReplay() {
   const blink = (Math.floor(hs.t / 15) % 2 === 0);
   const who = (winningIndex === 0 && p1Name) ? p1Name + ' WINS' : ((mode === 1) ? (winningIndex === 0 ? 'YOU WIN' : 'PLAYER 2 WINS') : 'P' + (winningIndex + 1) + ' WINS');
   const col = PLAYER_BODY[winningIndex < 0 ? 0 : winningIndex];
-  drawCenter('MATCH OVER', 40, COLOR.white);
+  drawCenter(gunfighter ? 'GUNFIGHTER' : 'MATCH OVER', 40, gunfighter ? '#ffd23f' : COLOR.white);
   drawCenter(who, 62, col);
   drawCenter((p1Name ? p1Name + ' ' : (mode === 1 ? 'YOU ' : 'P1 ')) + scores[0], 80, PLAYER_BODY[0]);
   drawCenter((mode === 1 ? 'P2 ' : 'P2 ') + scores[1], 91, PLAYER_BODY[1]);
@@ -4093,7 +4116,7 @@ function drawReplay() {
   ctx.fillStyle = '#ffd23f'; ctx.fillRect(10, 150, PLAYFIELD_W - 20, 1);
   if (blink || hs.t < 20) drawCenter('REPLAY GAME?', 164, COLOR.white);
   drawCenter('1 YES   2 NO', 182, COLOR.cyan);
-  if (arcadeUnlocked) drawCenter('3 ARCADE', 194, '#ffd23f');
+  if (arcadeUnlocked || gunfighterUnlocked) drawCenter((arcadeUnlocked ? '3 ARCADE' : '') + (arcadeUnlocked && gunfighterUnlocked ? '  ' : '') + (gunfighterUnlocked ? '4 GUNFIGHTER' : ''), 194, '#ffd23f');
   if (reelAvailable()) drawCenter(reel.clips.length && reel.dclips.length ? 'K KILL & DEATH REELS' : (reel.clips.length ? 'K KILL REEL' : 'K DEATH REEL'), 207, '#ff7a3d');
   if (justUnlocked) {
     const c = TREE_COLORS[Math.floor(hs.t / 6) % TREE_COLORS.length];
@@ -4772,7 +4795,7 @@ function reelStopRecording(discard) {
 
 function demoStart() {
   demo = true; demoT = 0; idleSteps = 0;
-  variant = 'classic'; mode = 1;
+  variant = 'classic'; mode = 1; gunfighter = false;
   aiBank[0] = aiBank[1] = null;
   musicStop();
   setupGame();
@@ -4870,6 +4893,7 @@ function boot() {
   loadHiScore();     // Stage 6
   loadTable();       // arcade registry
   try { arcadeUnlocked = localStorage.getItem(UNLOCK_KEY) === '1'; } catch (e) { arcadeUnlocked = false; }
+  try { gunfighterUnlocked = localStorage.getItem(GF_KEY) === '1' || location.hash === '#gunfighter'; } catch (e) { gunfighterUnlocked = false; }
   loadMute();        // Stage 7
   window.addEventListener('keydown', function (e) {
     const isStartKey = (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Numpad1' || e.code === 'Numpad2');

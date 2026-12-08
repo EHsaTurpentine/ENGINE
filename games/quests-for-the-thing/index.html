@@ -129,7 +129,7 @@ const smallC=(s,y,col)=>small(s,170-4*s.length,y,col);
 const HEROES=[
  {id:'warrior',name:'WARRIOR',power:'Press the button to swing the sword Bloodeater. It strikes left or right only.'},
  {id:'wizard',name:'WIZARD',power:'Hold the button and a spell flies left or right. It stuns what it touches.'},
- {id:'phantom',name:'PHANTOM',power:'Hold the button to pass into stone walls at half speed. Monsters flock to him.'},
+ {id:'phantom',name:'PHANTOM',power:'Hold the button to pass into stone walls at half speed. Attracts monsters.'},
  {id:'changeling',name:'CHANGELING',power:'Hold the button for the Mirrorcloak: unseen, at half speed. No weapon.'}];
 const TYPES={dungeon:{name:'THE DUNGEONS',note:'Plain stone. Learn the ropes here.'},
  caverns:{name:'CRYSTAL CAVERNS',note:'The walls show for a blink, then vanish. Bump one to glimpse it.'},
@@ -554,14 +554,26 @@ function wrap(s,x,y,w,size,col,lh,align,font){og.font=size+'px '+(font||SANS);co
   if(line){T(line,x,y,size,col,align,false,font);y+=lh}return y}
 function panel(x,y,w,h,fill,stroke){og.fillStyle=fill;orr(x,y,w,h,12);og.fill();if(stroke){og.lineWidth=3;og.strokeStyle=stroke;orr(x,y,w,h,12);og.stroke()}}
 function ovArt(name,col,x,y,s){const rows=art(name);og.fillStyle=col;for(let j=0;j<rows.length;j++)for(let i=0;i<rows[j].length;i++)if(rows[j][i]==='#')og.fillRect(x+i*s,y+j*s,s,s)}
+// hero-screen emblems: the Phantom half inside a stone wall, the Changeling fading under the Mirrorcloak
+function ovWall(x,y){og.fillStyle='rgba(150,138,168,.62)';og.fillRect(x,y,48,100);og.fillStyle='#d8cce6';
+  for(let r=0;r<=5;r++)og.fillRect(x,y+r*20-(r===5?3:0),48,3);
+  for(let r=0;r<5;r++)og.fillRect(x+(r%2?13:31),y+r*20,3,20)}
+function ovFade(name,col,x,y,s){const rows=art(name),h=s/2,w=rows[0].length*2;og.fillStyle=col;
+  for(let j=0;j<rows.length*2;j++)for(let i=0;i<w;i++){if(rows[j>>1][i>>1]!=='#')continue;
+    const f=i/w; if(f<.2||(f<.42?(i+j)%4!==0:f<.62?(i+j)%2===0:(i%2===0&&j%2===0)))og.fillRect(x+i*h,y+j*h,h,h)}}
+// the console's own lettering at any size, centred on the hi-res overlay
+function o2T(s,cx,y,px,col){const x0=Math.round(cx-(s.length*8-1)*px/2);og.fillStyle=col;
+  for(let i=0;i<s.length;i++){const k=CS.indexOf(s[i]);if(k<0||s[i]===' ')continue;
+    for(let r=0;r<7;r++){const b=FONT[k*8+r];for(let c=0;c<8;c++)if(b>>(7-c)&1)og.fillRect(x0+(8*i+c)*px,y+r*px,px,px)}}}
 function drawParty(){panel(0,0,1020,750,'#12061a');
-  T(S.step===0?'CHOOSE YOUR HERO':'CHOOSE YOUR COMPANION',510,100,44,'#ffd23f','center',true);
+  o2T(S.step===0?'CHOOSE YOUR HERO':'CHOOSE YOUR COMPANION',510,70,5,'#ffd23f');
   const p=S.step;HEROES.forEach((h,i)=>{const x=30+i*240,sel=S.sel[p]===i;
     panel(x+8,170,224,280,sel?'#3a1450':'#1d0c29',sel?(p?'#ff4052':'#39f27b'):'#4a2a5c');
-    ovArt('standR',p?COL.red:COL.green,x+88,200,6);
+    if(h.id==='changeling')ovFade('standR',p?COL.red:COL.green,x+88,200,6);else ovArt('standR',p?COL.red:COL.green,x+88,200,6);
+    if(h.id==='phantom')ovWall(x+112,192);
     if(h.id==='warrior')ovArt('swordR',COL.white,x+140,196,5);
     if(h.id==='wizard'){og.strokeStyle='#fff';og.lineWidth=5;for(let a=0;a<4;a++){og.beginPath();og.moveTo(x+172-20*Math.cos(a*.785),235-20*Math.sin(a*.785));og.lineTo(x+172+20*Math.cos(a*.785),235+20*Math.sin(a*.785));og.stroke()}}
-    T(h.name,x+120,325,26,sel?'#fff':'#c9b8d6','center',true);wrap(h.power,x+120,355,200,16,'#c9b8d6',21,'center')});
+    o2T(h.name,x+120,305,h.name.length>8?2:3,sel?'#fff':'#c9b8d6');wrap(h.power,x+120,355,200,16,'#c9b8d6',21,'center')});
   if(p===1)T('You are the '+HEROES[S.sel[0]].name+'.',510,505,24,'#39f27b','center');
   T('LEFT / RIGHT to choose,  BUTTON to confirm  (or click twice)',510,640,22,'#f6f2e8','center');
   T(S.kind==='quest'?'THE QUEST  ·  '+[50,75,100][S.turns]+' TURNS':'PRACTICE LABYRINTHS  ·  TEN RINGS TO WIN',510,685,20,'#9a80ad','center')}

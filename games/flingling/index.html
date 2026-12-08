@@ -2,9 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>FLINGLING!</title>
-<meta name="description" content="Nice castle. Shame about the boulder.">
+<meta name="description" content="Pull back, let go, apologize never!">
 <meta property="og:title" content="FLINGLING!">
-<meta property="og:description" content="Nice castle. Shame about the boulder.">
+<meta property="og:description" content="Pull back, let go, apologize never!">
 <meta property="og:image" content="screenshot.png">
 <meta name="arcade:marquee" content="FLINGLING!">
 <meta name="arcade:colors" content="#24D6FF #FF2CAA">
@@ -145,11 +145,31 @@ addEventListener('keydown',e=>{RAW[e.code]=1});addEventListener('keyup',e=>{RAW[
 const DUELKEYS=[['KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft'],['ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Enter','NumpadEnter','ShiftRight']];
 const halfTouch={};      // pointerId -> side
 function duel(){return S.mode==='play'&&S.game==='war'}
-addEventListener('pointerdown',e=>{if(!duel()||e.pointerType!=='touch'||tPaused||(e.target.closest&&e.target.closest('button')))return;halfTouch[e.pointerId]=e.clientX<innerWidth/2?0:1;e.preventDefault()},{passive:false});
+addEventListener('pointerdown',e=>{if(!duel()||(e.pointerType==='mouse'&&e.button!==0)||tPaused||(e.target.closest&&e.target.closest('button')))return;halfTouch[e.pointerId]=e.clientX<innerWidth/2?0:1;e.preventDefault()},{passive:false});
 ['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{delete halfTouch[e.pointerId]}));
 function padHeld(gp){if(!gp)return false;for(let i=0;i<8;i++)if(gp.buttons[i]&&gp.buttons[i].pressed)return true;
   for(let i=12;i<16;i++)if(gp.buttons[i]&&gp.buttons[i].pressed)return true;return Math.hypot(gp.axes[0]||0,gp.axes[1]||0)>.5}
 const testHold=[0,0];
+// ---------------- mouse, and taps on things you can see: menu rows, armoury items, ammo labels
+let mouseHold=false;
+const at340=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)*340/b.width,(e.clientY-b.top)*250/b.height]};
+cv.addEventListener('pointerdown',e=>{const [x,y]=at340(e),mouse=e.pointerType==='mouse';
+  if(tPaused){setPause(false);e.stopImmediatePropagation();return}
+  if(S.mode==='select'){e.stopImmediatePropagation();if(S.selT<=8||(mouse&&e.button!==0)||x<95||x>245)return;
+    if(y>=216&&y<223.5){S.cur=0;newGame(1)}else if(y>=223.5&&y<231){S.cur=1;newGame(2)}
+    else if(y>=232&&y<242&&S.cur===1){S.tension=(S.tension||1)%3+1;sqSeq([[400+150*S.tension,40]],.05)}return}
+  if(S.mode!=='play'||S.game!=='keep')return;
+  if(mouse&&e.button===2){cycle(1);return}
+  if(mouse&&e.button!==0)return;
+  if(S.phase==='shop'){const i=Math.floor((y-48)/22);if(S.t>25&&i>=0&&i<shopItems().length){S.cursor=i;S.armed=false;buy(i)}return}
+  if(S.phase==='intro'||S.phase==='play'){
+    const box=y>=230&&(S.boxes||[]).find(q=>x>=q.x-2&&x<q.x+q.w+2);if(box){S.sel=box.k;sqSeq([[500+80*box.k,35]],.05);return}
+    if(y>=222&&x<100){S.sel=0;sqSeq([[500,35]],.05);return}}
+  if(mouse){mouseHold=true;e.preventDefault()}});
+addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===0)mouseHold=false});
+['pointercancel','blur'].forEach(n=>addEventListener(n,()=>{mouseHold=false}));
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+let wheelAt=0;addEventListener('wheel',e=>{if(S.mode==='play'&&S.game==='keep'&&(S.phase==='play'||S.phase==='intro')&&performance.now()-wheelAt>140){wheelAt=performance.now();cycle(e.deltaY>0?1:-1)}},{passive:true});
 function sideHeld(p){if(testHold[p])return true;if(DUELKEYS[p].some(k=>RAW[k]))return true;
   for(const id in halfTouch)if(halfTouch[id]===p)return true;
   const gps=navigator.getGamepads?[...navigator.getGamepads()].filter(q=>q&&q.connected):[];return padHeld(gps[p])}
@@ -341,7 +361,7 @@ function buy(i){const it=shopItems()[i];if(it.go){S.wave++;waveStart();return}
   if(S.gold<it.price||(it.repair&&S.dmg===0)){sqSeq([[130,120]],.07);return}
   S.gold-=it.price;sqSeq([[700,40],[1050,60]],.07);
   if(it.repair){S.dmg=Math.max(0,S.dmg-2);S.repairs++}else S.ammo[it.a]+=AMMO[it.a].lot}
-const holding=()=>!!(press('fire')||press('left')||press('right'));
+const holding=()=>!!(mouseHold||press('fire')||press('left')||press('right'));
 function cycle(d){let k=S.sel;for(let i=0;i<AMMO.length;i++){k=(k+d+AMMO.length)%AMMO.length;if(S.ammo[k]>0)break}if(k!==S.sel){S.sel=k;sqSeq([[500+80*k,35]],.05)}}
 function keepUpdate(){S.f++;S.t++;stepFx();
   const h=holding();
@@ -363,7 +383,7 @@ function keepUpdate(){S.f++;S.t++;stepFx();
     if(edge('up')){S.cursor=(S.cursor+n-1)%n;sqSeq([[500,30]],.04)}if(edge('down')){S.cursor=(S.cursor+1)%n;sqSeq([[400,30]],.04)}
     for(const c of typed)if(/^[1-7]$/.test(c))S.cursor=+c-1;
     if(!h)S.armed=true;
-    if(S.t>25&&S.armed&&(edge('fire')||typed.includes('ENTER'))){S.armed=false;buy(S.cursor)}}
+    if(S.t>25&&S.armed&&!mouseHold&&(edge('fire')||typed.includes('ENTER'))){S.armed=false;buy(S.cursor)}}
   else if(S.phase==='over'){if(S.t===45)play('win');if(!h)S.armed=true;if(S.t<3)S.armed=false;
     if(S.t>150&&S.armed&&(h||typed.includes('ENTER')))keepNew()}}
 // ---- drawing
@@ -408,9 +428,9 @@ function drawKeep(){g.save();if(S.shake)g.translate(rnd(3)-1,(S.shake>>1)%2*2);d
   if(S.wind){const w=Math.abs(S.wind),d=sgn(S.wind),cx=170,len=8+w;R(cx-len/2,25,len,2,FC.dim);const tip=cx+d*len/2;R(tip-(d>0?4:0),23,4,6,FC.dim);R(tip+(d>0?0:-2),25,2,2,FC.white);smallC('WIND',cx,32,FC.dim)}
   if(S.phase==='intro'||S.phase==='play'){const a=AMMO[S.sel];say(a.name+(S.sel?' '+S.ammo[S.sel]:''),8,226,'#000');
     R(8,206,84,10,'#000');const c=Math.round(clamp(S.ch/CHARGE,0,1)*80);R(10,208,c,6,S.ch>=CHARGE&&S.f%8<4?FC.white:'#ffd23f');for(let i=1;i<4;i++)R(10+20*i,208,1,6,'#555');
-    let x=336;if(!(S.wave===1&&S.phase==='intro'))for(let k=AMMO.length-1;k>0;k--)if(S.ammo[k]>0){const s=['','TRI','FIRE','ROL','BIG','COW'][k]+' '+Math.min(99,S.ammo[k]),w=8*s.length+4,sel=k===S.sel;x-=w+2;R(x,236,w,11,sel?'#000':'#00751a');small(s,x+2,238,sel?'#ffd23f':FC.white)}}
+    let x=336;S.boxes=[];if(!(S.wave===1&&S.phase==='intro'))for(let k=AMMO.length-1;k>0;k--)if(S.ammo[k]>0){const s=['','TRI','FIRE','ROL','BIG','COW'][k]+' '+Math.min(99,S.ammo[k]),w=8*s.length+4,sel=k===S.sel;x-=w+2;S.boxes.push({x,w,k});R(x,236,w,11,sel?'#000':'#00751a');small(s,x+2,238,sel?'#ffd23f':FC.white)}}
   if(S.phase==='intro'){sayC('WAVE '+S.wave,70,FC.white);sayC(S.waveTitle,92,S.wave%5===0?FC.pink:'#ffd23f');
-    if(S.wave===1)hint([[key(['Space'],'A','FIRE'),'Hold, let go'],[key(['↑','↓'],'↑ ↓','Stick ↕'),'Ammo']],null)}
+    if(S.wave===1)hint([[key(['Space','Click'],'A','FIRE'),'Hold, let go'],[key(['↑','↓'],'↑ ↓','Stick ↕'),'Ammo']],null)}
   if(S.phase==='clear'){sayC('WAVE '+S.wave+' HELD',60,FC.white);sayC('BONUS $'+S.bonus,84,'#ffd23f')}
   if(S.phase==='over'&&S.t>30){sayC('THE KEEP HAS FALLEN',48,FC.white);sayC('SCORE '+S.score,72,FC.red);sayC(S.newHi?'A NEW RECORD':'BEST '+hiKeep(),94,'#ffd23f');smallC(S.kills+' ATTACKERS FLATTENED',170,118,FC.dim);
     if(S.t>150)hint([[key(['Space'],'A','FIRE'),'Try again'],[key(['Esc'],'Start','Menu'),'Menu']],null)}
@@ -424,7 +444,7 @@ function drawShop(){R(0,0,340,250,'#000');sayC('THE ARMOURY',6,'#ffd23f');say('G
 // ================================================================ glue
 function drawPlay(){document.body.classList.toggle('duel',S.game==='war');if(S.game==='war')warDraw();else drawKeep()}
 function update(){if(S.game==='war')warUpdate();else keepUpdate()}
-function newGame(n){S.mode='play';S.f=0;S.n=n;S.game=n===2?'war':'keep';S.tension=S.tension||1;for(const k in halfTouch)delete halfTouch[k];
+function newGame(n){mouseHold=false;S.mode='play';S.f=0;S.n=n;S.game=n===2?'war':'keep';S.tension=S.tension||1;for(const k in halfTouch)delete halfTouch[k];
   if(n===2){warNew();S.armed=[false,false]}else{keepNew();S.armed=false}}
 // ---- control hints: real page text over the picture
 function key(keys,pad,tch){return joyId!==null?[pad]:tOn?[tch]:keys}
@@ -468,7 +488,7 @@ function hiIris(k){if(k<=0)return;og.setTransform(3,0,0,3,0,0);const half=Math.r
 function hiJoyLine(){const tj=document.body.classList.contains('touch');ocen(joyId!==null?'JOYSTICK 1  ONE BUTTON':tj?'TOUCH JOYSTICK  ONE BUTTON':'NO JOYSTICK  USE KEYS',222.6,(joyId!==null||tj)?'#58e888':'#777',4.6,1)}
 function drawCover(){R(0,0,340,250,'#000');hiArt();
   ocen("FLINGLING!",196.1,'#060c14',12.5,1);
-  ocen("Nice castle.",203.6,'#060c14',5.5,0);ocen("Shame about the boulder.",210,'#060c14',5.5,0);
+  ocen("Pull back, let go,",203.6,'#060c14',5.5,0);ocen("apologize never!",210,'#060c14',5.5,0);
   if(Math.floor(S.coverT/30)%2===0){og.fillStyle='rgba(0,0,0,.72)';orr(104,150,112,14,5);og.fill();ocen('PRESS ANY KEY',160.2,'#f6f2e8',7.2,1)}
   if(window.SBSSeal)SBSSeal.cover(og,S.coverT,{id:'c',x:248,y:120,w:54,scale:3});
   if(S.coverT<14)hiIris(1-S.coverT/14)}

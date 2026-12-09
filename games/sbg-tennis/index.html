@@ -184,13 +184,14 @@ const hiWall=()=>ls.get('sbg_wall',0);
 function newGame(n){S.mode='play';S.tour=n===4;S.game=n===2?'two':n===3?'wall':'one';S.n=n;S.f=0;S.len=S.len||3;
   if(S.court===undefined)S.court=HOME;
   if(S.tour){S.run=loadRun();S.court=S.run.stage}
+  if(!S.tour||(S.run.stage===0&&S.run.tries===TRIES))reelReset();else reelPointStart();
   S.need=S.tour?(S.court===COURTS.length-1?2:1):S.len;S.windNow=0;S.champ=false;
   S.men=[newMan(0),newMan(1)];S.fx=[];S.msg=null;S.flash=0;S.flashCol=TC.white;S.cheer=0;S.ball=null;S.last=null;
   if(S.game==='wall'){S.balls=3;S.score=0;S.streak=0;S.newHi=false;S.target=newTarget();wallReady()}
   else{S.pts=[0,0];S.games=[0,0];S.server=S.tour?S.court%2:0;S.total=0;S.winner=null;pointReady()}}
 // where the server stands: deuce court first, then alternate
 function serveSide(){const even=(S.pts[0]+S.pts[1])%2===0;return (S.server===0)===even?1:-1}   // +1 = near half
-function pointReady(){const wd=courtNow().wind||0;S.windNow=wd?(rnd(2)?1:-1)*wd*(.5+Math.random()):0;S.phase='serve';S.t=0;S.ball=null;S.rally=0;S.faults=S.faults||0;const s=S.server,side=serveSide();
+function pointReady(){reelPointStart();const wd=courtNow().wind||0;S.windNow=wd?(rnd(2)?1:-1)*wd*(.5+Math.random()):0;S.phase='serve';S.t=0;S.ball=null;S.rally=0;S.faults=S.faults||0;const s=S.server,side=serveSide();
   for(let p=0;p<2;p++){const m=S.men[p];m.sw=m.cool=m.dive=0;m.moving=false;m.fwas=true;m.cpu=null}
   const sv=S.men[s],rv=S.men[1-s];sv.x=s?X1-4:X0+4;sv.y=MID+side*24;rv.x=s?X0+24:X1-24;rv.y=MID-side*30;S.serveSide=side;S.wait=40+rnd(30)}
 function msg(s,col,t){S.msg={s,col:col||TC.white,t:t||80}}
@@ -216,7 +217,7 @@ function strikeServe(inp){const b=S.ball,s=S.server,m=S.men[s],apex=Math.abs(b.v
   b.toss=false;b.serve=true;b.last=s;b.bounces=0;b.hot=q===2?30:0;
   const T=q===2?46:q===1?60:72;
   if(q===0&&rnd(4)===0){launchTo(tx,ty,T*.8)}else launchOver(tx,ty,T,3);
-  m.sw=12;S.phase='rally';S.rally=0;S.aceable=true;play(q===2?'smash':'hit');
+  m.sw=12;S.phase='rally';S.rally=0;reelStrike(s,'serve');if(q===2)reel.pt.big=true;S.aceable=true;play(q===2?'smash':'hit');
   if(q===2){S.flash=6;S.flashCol=PC[s];msg('BIG SERVE',PC[s],35)}
   S.men[1-s].cpu=null}
 // a racket has met the ball
@@ -235,7 +236,7 @@ function strike(p,inp,quality,dived){const b=S.ball,m=S.men[p],d=dirOf(p),fwd=p?
   tx+=rnd(2*err+1)-err;ty+=rnd(2*err+1)-err;
   if(kind==='drive'&&quality===0)tx+=d*rnd(30);
   T*=heat()*(quality===2?.9:1);
-  b.last=p;b.bounces=0;b.serve=false;b.toss=false;S.rally++;S.aceable=false;
+  b.last=p;b.bounces=0;b.serve=false;b.toss=false;S.rally++;S.aceable=false;reelStrike(p,kind);
   b.hot=(quality===2||kind==='smash')?26:0;
   if(S.game==='wall'){wallStrike(kind,aim,quality,T)}
   else if(kind==='smash'){launchTo(tx,ty,T);if(zAtNet()<NETH+1)launchOver(tx,ty,T,2)}
@@ -248,13 +249,14 @@ function strike(p,inp,quality,dived){const b=S.ball,m=S.men[p],d=dirOf(p),fwd=p?
 // ---------------- a player: move, swing, dive
 function moveMan(m,inp,speed){const p=m.p,press0=inp.f&&!m.fwas;m.fwas=!!inp.f;
   if(m.cool)m.cool--;
-  if(m.dive){m.dive--;if(m.dive>26){m.x+=m.dx;m.y+=m.dy}clampMan(m);if(m.sw)m.sw--;return}
+  if(m.dive){m.dive--;if(m.dive>26){m.x+=m.dx;m.y+=m.dy}clampMan(m);if(m.sw)m.sw--;reelWatchSwing(m);return}
   let vx=(inp.r?1:0)-(inp.l?1:0),vy=(inp.d?1:0)-(inp.u?1:0);const n=vx&&vy?.75:1,sl=m.sw?.35:1;
   m.moving=!!(vx||vy);if(m.moving)m.run++;
   m.x+=vx*speed*n*sl;m.y+=vy*speed*.9*n*sl;clampMan(m);
   if(S.phase==='serve'&&p===S.server&&S.game!=='wall'){m.x=p?X1-4:X0+4;m.y=S.serveSide>0?clamp(m.y,MID+4,Y1-2):clamp(m.y,Y0+2,MID-4)}
-  if(press0&&!m.cool&&S.phase==='rally'){m.sw=14;m.cool=22;tryDive(m)}
-  if(m.sw){m.sw--;if(S.phase==='rally')contact(m,inp)}}
+  if(press0&&!m.cool&&S.phase==='rally'){m.sw=14;m.cool=22;reelSwing(m);tryDive(m)}
+  if(m.sw){m.sw--;if(S.phase==='rally')contact(m,inp)}
+  reelWatchSwing(m)}
 function clampMan(m){const lo=m.p?NET+9:X0-22,hi=m.p?X1+22:NET-9;
   if(S.game==='wall'){m.x=clamp(m.x,X0-22,WALLX-60)}else m.x=clamp(m.x,lo,hi);
   m.y=clamp(m.y,Y0-8,Y1+10)}
@@ -316,7 +318,7 @@ function stepBall(){const b=S.ball;if(!b)return;
     if(z<NETH){play('net');S.fx.push({k:'net',y:b.y,t:0});b.x=NET-Math.sign(b.vx)*4;b.vx*=-.12;b.vy*=.2;b.vz=0;
       if(S.phase==='rally'){if(b.serve&&b.bounces===0)fault('NET');else award(1-b.last,'NET')}return}}
   if(b.z<=0&&b.vz<0){hop(b,b.serve&&!b.bounces);
-    const bad=courtNow().bad;if(bad&&S.phase==='rally'&&!b.bounces&&!b.serve&&Math.random()<bad){b.vy+=(rnd(2)?1:-1)*.7;b.vz*=.75;S.fx.push({k:'spark',x:b.x,y:b.y,t:0,col:TC.white});for(const o of S.men)if(o.cpu)o.cpu.react=Math.max(o.cpu.react,9)}
+    const bad=courtNow().bad;if(bad&&S.phase==='rally'&&!b.bounces&&!b.serve&&Math.random()<bad){b.vy+=(rnd(2)?1:-1)*.7;b.vz*=.75;if(reel.pt)reel.pt.hop=true;S.fx.push({k:'spark',x:b.x,y:b.y,t:0,col:TC.white});for(const o of S.men)if(o.cpu)o.cpu.react=Math.max(o.cpu.react,9)}
     if(b.vz>.5)play('bounce');
     if(S.phase!=='rally'){if(b.vz<.4){b.vz=0;b.vx*=.9;b.vy*=.9}return}
     b.bounces++;S.fx.push({k:'mark',x:b.x,y:b.y,t:0});
@@ -336,10 +338,11 @@ function award(w,why){if(S.phase!=='rally'&&S.phase!=='toss')return;S.faults=0;S
   if(S.rally>=8)S.cheer=130;
   S.pts[w]++;
   const a=S.pts[w],o=S.pts[1-w];
-  if(a>=4&&a-o>=2){S.games[w]++;S.pts=[0,0];S.cheer=140;
+  if(a>=4&&a-o>=2){S.games[w]++;S.pts=[0,0];S.cheer=140;reelPoint(w,why,true,S.games[w]>=S.need);
     if(S.games[w]>=S.need){S.winner=w;S.after='over';msg('GAME SET MATCH',PC[w],110);if(S.tour)tourResult(w)}
     else{S.server=1-S.server;msg('GAME  '+NAME[w],PC[w],100)}
     play('game');S.why=why;return}
+  reelPoint(w,why,false,false);
   if(S.pts[0]>=4&&S.pts[1]>=4){S.pts[0]--;S.pts[1]--}
   S.why=why;msg(why||'POINT '+NAME[w],why==='OUT'||why==='NET'?TC.yellow:PC[w],80);
   play(why==='OUT'?'out':(S.game==='one'&&w===1)?'lose':'point')}
@@ -382,6 +385,7 @@ function stepFx(){if(S.flash)S.flash--;if(S.cheer)S.cheer--;if(S.msg&&--S.msg.t<
 function update(){S.f++;S.t++;stepFx();
   const wall=S.game==='wall';
   if(S.phase==='over'){const f=readSide(0).f||(S.game==='two'&&readSide(1).f);if(!f)S.armed=true;
+    if(S.t>60&&(typed.includes('K')||typed.includes('B')||edge('up'))&&reelAvailable()){reelPrev={up:true,fire:true};enterReel(typed.includes('B')?'oops':'top');return}
     if(S.t>90&&S.armed&&f||(S.t>30&&typed.includes('ENTER'))){if(S.tour)toCourt(4);else newGame(S.n)}return}
   const in0=readSide(0),in1=wall?null:S.game==='two'?readSide(1):cpuInput(S.men[1]);
   const press0=[in0.f&&!S.men[0].fwas,in1&&in1.f&&!S.men[1].fwas];
@@ -403,7 +407,8 @@ function update(){S.f++;S.t++;stepFx();
   else{stepBall()}
   if(S.phase==='dead'&&S.t>(S.after==='over'?110:80)){
     if(S.after==='over'){S.phase='over';S.t=0;S.armed=false;S.ball=null;play('game')}
-    else if(wall)wallReady();else pointReady()}}
+    else if(wall)wallReady();else pointReady()}
+  reelRecord()}
 // ---------------- drawing
 function drawCrowd(){const bx=S.ball?S.ball.x:S.men?S.men[S.server||0].x:170,ci=S.court,f=S.f||0,wall=S.game==='wall';
   const gap=ci===4||ci===5?[132,208]:ci===0?[128,212]:null;
@@ -477,15 +482,16 @@ function drawScore(){
 // the court's name, in the console's multicolour lettering
 function courtTitle(y){const t=fullName(courtNow()),cols=[TC.red,TC.yellow,TC.green,TC.cyan,TC.blue,TC.pink],x0=170-8*t.length;
   for(let i=0;i<t.length;i++)say(t[i],x0+16*i,y,cols[(i+(S.cheer?S.f>>3:0))%cols.length])}
-function drawPlay(){if(S.mode==='court')return drawPick();R(0,0,340,250,TC.back);
-  scenery();drawCrowd();drawCourt();
+function drawScene(){scenery();drawCrowd();drawCourt();
   const far=S.men[0],list=[far];if(S.game!=='wall')list.push(S.men[1]);list.sort((a,b)=>a.y-b.y);
   for(const e of S.fx)if(e.k==='mark')R(e.x-2,e.y-1,5,2,e.t<20?TC.white:'#8fdc9a');
   drawNet();
   for(const m of list)drawMan(m);
   drawBall();
   for(const e of S.fx){if(e.k==='spark'){const r=3+e.t;g.fillStyle=e.col;for(let k=0;k<6;k++){const a=k*1.047;g.fillRect(Math.round(e.x+Math.cos(a)*r),Math.round(e.y+Math.sin(a)*r),2,2)}}
-    else if(e.k==='wall')R(WALLX-4,e.y-24,4,10,TC.white)}
+    else if(e.k==='wall')R(WALLX-4,e.y-24,4,10,TC.white)}}
+function drawPlay(){if(S.mode==='court')return drawPick();if(S.mode==='reel')return drawReel();R(0,0,340,250,TC.back);
+  drawScene();
   if(S.flash&&S.flash%2){R(0,0,340,4,S.flashCol);R(0,246,340,4,S.flashCol);R(0,0,4,250,S.flashCol);R(336,0,4,250,S.flashCol)}
   courtTitle(4);
   drawScore();
@@ -493,14 +499,14 @@ function drawPlay(){if(S.mode==='court')return drawPick();R(0,0,340,250,TC.back)
   if(S.phase==='serve'&&!S.msg){const s=S.game==='wall'?0:S.server;
     if(!(S.game==='one'&&s===1)){const k=S.game==='two'?(s?['Enter','Pad 2']:['Space','Pad 1']):null;
       hint([[k?[k[joyId!==null?1:0]]:key(['Space'],'A','FIRE'),S.game==='wall'?'Drop and hit':'Toss, then hit at the top']],S.game==='two'?s:null)}}
-  if(S.phase==='over'){R(44,80,252,92,'#000');
+  if(S.phase==='over'){R(44,80,252,reelAvailable()?106:92,'#000');if(reelAvailable()&&(S.f>>4)%3)smallC(tOn?'TAP TOP 5 OR BLOOPERS':joyId!==null?'STICK UP - TOP 5 + BLOOPERS':'K TOP 5  -  B BLOOPERS',170,172,TC.cyan);
     if(S.game==='wall'){sayC('PRACTICE OVER',88,TC.white);sayC('SCORE '+S.score,112,TC.red);sayC(S.newHi?'A NEW RECORD':'BEST '+hiWall(),136,TC.yellow)}
     else if(S.tour&&S.champ){sayC('CHAMPION',88,[TC.yellow,TC.white,TC.red,TC.cyan][(S.f>>3)%4]);sayC('OF THE DOME',112,TC.yellow);sayC('ALL 7 COURTS',136,TC.white);
       for(let i=0;i<9;i++)glyph(CH.man,52+i*28,152-((S.f>>2)+i)%3*2,[TC.pink,TC.cyan,TC.yellow][i%3],1)}
     else if(S.tour){const won=S.winner===0,out=!won&&S.run.tries<1;sayC(won?'YOU WIN':out?'OUT OF TRIES':'BLUE WINS',88,won?TC.red:TC.blue);
       sayC(won?'NEXT COURT':out?'BACK TO TFHS':S.run.tries+(S.run.tries>1?' TRIES LEFT':' TRY LEFT'),112,TC.white);sayC(S.games[0]+' - '+S.games[1],136,TC.yellow)}
     else{sayC('GAME SET MATCH',88,TC.white);sayC(NAME[S.winner]+' WINS',112,PC[S.winner]);sayC(S.games[0]+' - '+S.games[1],136,TC.yellow)}
-    if(S.t>90)hint([[key(['Space'],'A','FIRE'),S.tour?'Continue':'Play again'],[key(['Esc'],'Start','Menu'),'Menu']],null)}}
+    if(S.t>90)hint([...(reelAvailable()?[[key(['K'],'Up','TOP 5'),'Highlights'],...(reel.bloops.length&&joyId===null?[[key(['B'],'Up','BLOOPERS'),'Bloopers']]:[])]:[]),[key(['Space'],'A','FIRE'),S.tour?'Continue':'Play again'],[key(['Esc'],'Start','Menu'),'Menu']],null)}}
 // ------------------------------------------------------------------ SELECT COURT (and the tournament card)
 function toCourt(n){S.mode='court';S.n=n;S.tour=n===4;S.game=n===3?'wall':'one';S.selT=0;S.cheer=0;S.last=null;S.ball=null;S.target=null;S.f=0;S.fx=[];S.msg=null;S.windNow=0;
   if(S.tour){S.run=loadRun();S.court=S.run.stage}else if(S.court===undefined||S.picked===undefined)S.court=HOME;
@@ -624,17 +630,256 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.mode==='
 function overlay(){const hiM=S.mode==='cover'||S.mode==='select',c=hiM?og:g;if(hiM)og.setTransform(3,0,0,3,0,0);
   if(joyMsg){joyMsg.t--;if(joyMsg.t<=0)joyMsg=null;else{c.fillStyle='rgba(0,0,0,.85)';c.fillRect(60,2,220,14);c.fillStyle=joyMsg.text.includes('UN')?'#ff5050':'#58e888';c.font=hiM?'bold 9px '+SANS:'bold 10px monospace';c.textAlign='center';c.fillText(joyMsg.text,170,13);c.textAlign='left'}}
   if(tPaused||joyLost){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,0,340,250);c.fillStyle='#ffd23f';c.font=hiM?'bold 16px '+SANS:'bold 18px monospace';c.textAlign='center';c.fillText(joyLost?'PLUG IN JOYSTICK':'PAUSED',170,128);c.textAlign='left'}}
+
+// ------------------------------------------------------------------ TOP 5: the highlight reel, in SHOWDOWN IN 2026 A.D.'s style
+// The five best points of the match (of the whole run, in a tournament) are kept as snapshots and played back
+// as a countdown, weakest first: slow motion, a push-in on the winning shot, camera shake, a label and a quip.
+const REEL_PRE=170,REEL_POST=66,REEL_MAX=5,CREDIT_COL='#ffd23f';
+const ENGINE_QR = ['000000000','000000000','07f273dfc','0414c9504','05d7db574','05d3b9974','05d415174','04168bd04','07f5555fc','000643c00','06991c9d8','0205ac524','06f325af8','03c02de18','03d076f2c','020debc00','01f47233c','006a76ca8','0510baa88','02a1121a4','05fe2154c','0089a2ecc','06b2dcfd0','0006e7c5c','07f6f4548','0413e9478','05d19e7c0','05d5b29f8','05d2b5a74','041586e08','07f46b4e8','000000000','000000000'];
+const reel={ring:[],pending:null,clips:[],bloops:[],mode:'top',order:[],cur:0,pos:0,hold:0,lastIdx:-1,seq:0,pt:null,ev:[],saved:null,exporting:false,encoding:false,kind:'',msg:'',msgT:0,sx:0,sy:0,shake:0,file:null,rec:null,chunks:[],dest:null,vc:null,discard:false};
+const cl=o=>JSON.parse(JSON.stringify(o));
+const play0=play;
+play=function(n){if(S.mode==='play')reel.ev.push(n);play0(n)};
+const newPoint=()=>({swing:[null,null],whiffs:[0,0],missed:[0,0],hop:false,swinged:[false,false],kinds:[],dives:0,smashes:0,big:false,strikeAt:0,kind:'serve',by:0,bad:false});
+function reelReset(){reel.ring.length=0;reel.pending=null;reel.clips.length=0;reel.bloops.length=0;reel.mode='top';reel.seq=0;reel.pt=newPoint();reel.ev=[]}
+function reelPointStart(){reelFlush();reel.ring.length=0;reel.pt=newPoint()}
+// swings that never meet the ball
+function reelSwing(m){if(reel.pt)reel.pt.swinged[m.p]=true;if(reel.pt)reel.pt.swing[m.p]={near:false,hit:false,dive:false}}
+function reelWatchSwing(m){const w=reel.pt&&reel.pt.swing[m.p];if(!w)return;
+  if(S.phase==='rally'&&S.ball&&!w.hit&&hittable(m)){const [ax,ay]=rel(m);if(Math.abs(ax-12)<44&&Math.abs(ay)<40)w.near=true}
+  if(m.dive)w.dive=true;
+  if(!m.sw&&!m.dive)reelSwingDone(m.p)}
+function reelSwingDone(p){const t=reel.pt,w=t&&t.swing[p];if(!w)return;t.swing[p]=null;if(w.hit)return;if(w.dive)t.missed[p]++;else if(w.near)t.whiffs[p]++}
+// what was funny about this point, if anything: the funniest fact names the clip
+function reelBlooper(w,why){const t=reel.pt,l=1-w,b=S.ball,n=S.rally;
+  reelSwingDone(0);reelSwingDone(1);
+  let r=0,best=0,label='',quip='',who=l,man=false;
+  const add=(pts,lab,q,p=l,onMan=false)=>{r+=pts;if(pts>best){best=pts;label=lab;quip=q;who=p;man=onMan}};
+  if(why==='DOUBLE FAULT')add(30,'DOUBLE FAULT','TWO TRIES, NO LUCK',l,true);
+  else{
+    const outBy=b?Math.max(X0-b.x,b.x-X1,Y0-b.y,b.y-Y1):0,mineBad=t.by===l;
+    if(t.smashes&&mineBad&&t.kind==='smash')add(44,'SMASH GONE WRONG','ALL THAT SWAGGER, NO COURT');
+    if(t.whiffs[l])add(36+6*(t.whiffs[l]-1),'WHIFF','NOTHING BUT IDAHO AIR',l,true);
+    if(t.missed[l])add(32,'BELLY FLOP','DOVE. MISSED. STAYED DOWN.',l,true);
+    if(t.hop&&!mineBad)add(26,'BAD HOP','THE LAWN HAS OPINIONS',l,true);
+    if(mineBad){
+      if(why==='OUT'&&outBy>20)add(30,'MOON SHOT','LAST SEEN OVER THE FENCE');
+      else if(why==='OUT')add(14,S.windNow?'BLAME THE WIND':'JUST WIDE',S.windNow?'IT WAS IN WHEN IT LEFT':'SO CLOSE, SO WRONG');
+      else if(why==='NET')add(16,'NET SAYS NO','THE NET REMAINS UNDEFEATED')}
+    else if(!t.whiffs[l]&&!t.missed[l]&&b&&why!=='OUT'&&why!=='NET'){const m=S.men[l];
+      if(!t.swinged[l]&&Math.hypot(b.x-m.x,b.y-m.y)<38)add(20,'JUST WATCHED IT','LOVELY BALL. SHAME ABOUT IT.',l,true)}
+    // an early mishap still counts even if the point was won
+    if(t.whiffs[w])add(18,'SECOND TRY','WHIFFED, THEN WON ANYWAY',w,true)}
+  if(!r)return null;
+  return {rating:r+Math.min(n,20)+Math.random(),label,quip,w:who,man}}
+function reelStrike(p,kind){const t=reel.pt;if(!t||S.game==='wall')return;if(t.swing[p])t.swing[p].hit=true;t.swinged=[false,false];t.kind=kind;t.by=p;t.kinds.push(kind);if(kind==='scoop')t.dives++;if(kind==='smash')t.smashes++;t.strikeAt=reel.seq}
+function reelRecord(){if(S.game==='wall'||S.phase==='over')return;reel.seq++;
+  const man=m=>({p:m.p,x:m.x,y:m.y,sw:m.sw,dive:m.dive,dx:m.dx,dy:m.dy,run:m.run,moving:m.moving});
+  const sn={n:reel.seq,b:S.ball?Object.assign({},S.ball):null,m:S.men.map(man),pts:S.pts.slice(),games:S.games.slice(),server:S.server,serveSide:S.serveSide,phase:S.phase,
+    msg:S.msg?Object.assign({},S.msg):null,fx:cl(S.fx),flash:S.flash,flashCol:S.flashCol,cheer:S.cheer,last:S.last,rally:S.rally,f:S.f,windNow:S.windNow,ev:reel.ev};
+  reel.ev=[];
+  if(reel.pending){reel.pending.frames.push(sn);if(--reel.pending.left<=0)reelFlush()}
+  else{reel.ring.push(sn);if(reel.ring.length>REEL_PRE)reel.ring.shift()}}
+// a point has just been decided (called from award): rate it and name it
+function reelPoint(w,why,gameWon,matchWon){if(S.game==='wall'||!reel.pt)return;const t=reel.pt,mine=t.by===w,n=S.rally;
+  let r=Math.min(n,24)*3,label='POINT',quip='NICELY DONE',best=0;
+  const add=(pts,l,q,say=pts)=>{r+=pts;if(say>best){best=say;label=l;quip=q}};   // 'say' decides which fact names the clip
+  if(why==='DOUBLE FAULT'){r=0;label='DOUBLE FAULT';quip='A GIFT, FREE OF CHARGE'}
+  else{
+    if(why==='ACE')add(30,'ACE','NEVER LAID A STRING ON IT');
+    if(n>=8)add(n*2,'MARATHON RALLY',n+' SHOTS - SOMEBODY SIT DOWN',n>=12?40:7);   // only a really long one outranks the finishing shot
+    if(t.dives)add(14*t.dives,t.dives>1?'DIVE AFTER DIVE':'ALL OUT DIVE','GRASS STAINS AND GLORY');
+    if(mine&&why!=='ACE'){
+      if(t.kind==='smash')add(26,'SMASH WINNER','HIT IT INTO NEXT WEEK');
+      else if(t.kind==='drop')add(22,'DROP SHOT','JUST OVER - JUST RUDE');
+      else if(t.kind==='lob')add(18,'LOB WINNER','OVER THE HAT');
+      else if(t.kind==='scoop')add(24,'DIVING WINNER','FROM FLAT ON THE GROUND');
+      else if(t.kind==='drive'){if(Math.abs(S.men[1-w].x-NET)<72)add(20,'PASSING SHOT','RIGHT PAST THE NOSE');else add(14,'BLASTED','NO TIME TO ARGUE')}
+      else add(8,'WINNER',n>1?'CLEAN AS A WHISTLE':'SERVE AND DONE')}
+    else if(!mine){if(t.smashes)add(12,'SMASH GONE WRONG','SO MUCH SWAGGER');else add(n>=4?9:1,why==='NET'?'INTO THE NET':why==='OUT'?'JUST LONG':'FORCED ERROR',n>=4?'THE PRESSURE TOLD':'OOPS')}
+    if(t.big)r+=4}
+  if(matchWon){r+=18;label=label==='POINT'?'MATCH POINT':label;quip='MATCH POINT - '+quip.split(' - ')[0]}else if(gameWon)r+=7;
+  const blooper=reelBlooper(w,why),ring=reel.ring.slice();
+  reel.pending={blooper,noTop:why==='DOUBLE FAULT',frames:ring,left:REEL_POST,strikeAt:t.strikeAt,rating:r+Math.random(),label,quip,w,rally:n,court:S.court,seq:reel.seq,game:S.game,tour:S.tour};
+  reel.ring=[]}
+function reelKeep(list,c){list.push(c);list.sort((a,b)=>b.rating-a.rating);
+  // bloopers: no more than two of one kind, so the same gag doesn't fill the reel
+  if(c.oops){let n=0;for(let i=0;i<list.length;i++)if(list[i].label===c.label&&++n>2)list.splice(i--,1)}
+  if(list.length>REEL_MAX)list.length=REEL_MAX}
+function reelFlush(){const c=reel.pending;if(!c)return;reel.pending=null;if(c.frames.length<12)return;
+  let k=c.frames.findIndex(f=>f.n>c.strikeAt);c.key=k<0?Math.max(0,c.frames.length-REEL_POST):k;
+  if(!c.noTop)reelKeep(reel.clips,c);
+  // a blooper is timed to the moment the point was lost, not to the last good shot
+  if(c.blooper)reelKeep(reel.bloops,Object.assign({},c,c.blooper,{key:Math.max(0,c.frames.length-REEL_POST-12),oops:true}))}
+const reelList=m=>m==='oops'?reel.bloops:reel.clips;
+const reelAvailable=m=>{reelFlush();if(S.game==='wall')return false;return m?reelList(m).length>0:reel.clips.length+reel.bloops.length>0};
+// ---------------- playback
+function reelApply(sn,c){S.ball=sn.b?Object.assign({},sn.b):null;S.men=sn.m.map(m=>Object.assign({},m));S.pts=sn.pts.slice();S.games=sn.games.slice();S.server=sn.server;S.serveSide=sn.serveSide;
+  S.phase=sn.phase;S.msg=sn.msg;S.fx=sn.fx;S.flash=sn.flash;S.flashCol=sn.flashCol;S.cheer=sn.cheer;S.last=sn.last;S.rally=sn.rally;S.f=sn.f;S.windNow=sn.windNow;S.court=c.court;S.game=c.game}
+const SAVE_KEYS=['ball','men','pts','games','server','serveSide','phase','msg','fx','flash','flashCol','cheer','last','rally','f','windNow','court','game','t'];
+function reelOrder(){reel.order=reelList(reel.mode).slice().sort((a,b)=>a.rating-b.rating)}
+function reelSwap(){if(reel.exporting||reel.encoding)return;const other=reel.mode==='top'?'oops':'top';
+  if(!reelList(other).length){reel.msg=other==='oops'?'NO BLOOPERS YET':'NO HIGHLIGHTS YET';reel.msgT=90;return}
+  reel.mode=other;reel.file=null;reel.msgT=0;reelOrder();reelStartClip(0);sqSeq([[500,40],[700,40]],.05)}
+function enterReel(mode){if(!reelAvailable())return;reel.mode=mode==='oops'?'oops':'top';if(!reelList(reel.mode).length)reel.mode=reel.mode==='top'?'oops':'top';reel.saved={};for(const k of SAVE_KEYS)reel.saved[k]=S[k];
+  reelOrder();reel.exporting=reel.encoding=false;reel.msg='';reel.msgT=0;reel.file=null;
+  S.mode='reel';reelStartClip(0);selectBleep()}
+function exitReel(){if(reel.exporting)reelStopExport(true);Object.assign(S,reel.saved);S.mode='play';S.armed=false;reel.file=null;reel.sx=reel.sy=0;stopVoice()}
+function reelStartClip(i){reel.cur=i;reel.pos=0;reel.hold=0;reel.lastIdx=-1;reel.shake=0}
+const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+function reelSpeed(d){if(d<-30)return 1;if(d<-8)return 1-.7*smooth((d+30)/22);if(d<12)return .22+.08*Math.abs(d)/12;if(d<30)return .35;if(d<50)return .35+.65*smooth((d-30)/20);return 1}
+const reelZoom=d=>1+.8*(smooth((d+18)/14)-smooth((d-24)/22));
+let reelVoice=null;
+function reelSound(name){try{const c=ac();if(!SND.hit)buildSounds();if(!SND[name])return;if(reelVoice)try{reelVoice.stop()}catch(e){}
+  const s=c.createBufferSource();s.buffer=SND[name];s.connect(c.destination);if(reel.dest)s.connect(reel.dest);s.start();reelVoice=s}catch(e){}}
+function reelDown(n){return keys[n]||pad[n]||touch[n]}
+let reelPrev={};
+function updateReel(){S.t++;if(reel.msgT>0)reel.msgT--;
+  const tap=n=>{const v=!!reelDown(n),was=reelPrev[n];reelPrev[n]=v;return v&&!was};
+  const L=tap('left'),Rt=tap('right'),F=tap('fire'),up=tap('up'),down=tap('down'),st=edge('start')&&!reelDown('fire');
+  if(reel.encoding)return;
+  if(typed.includes('ESC')||typed.includes('K')||typed.includes('MENU')||down||(st&&joyId!==null)){exitReel();return}
+  if(!reel.exporting){
+    if(typed.includes('S')||typed.includes('B')||up){reelSwap();return}
+    if(typed.includes('D')){reelStartGif();return}
+    if(typed.includes('V')){reelStartVideo();return}
+    if(Rt&&reel.cur<reel.order.length-1){reelStartClip(reel.cur+1);sqSeq([[500,40]],.05)}
+    else if(L&&reel.cur>0){reelStartClip(reel.cur-1);sqSeq([[500,40]],.05)}
+    else if(F)reelStartClip(reel.cur)}
+  const c=reel.order[reel.cur],last=c.frames.length-1;
+  if(reel.pos<last){reel.pos=Math.min(last,reel.pos+reelSpeed(reel.pos-c.key));
+    const idx=Math.floor(reel.pos);
+    for(let i=reel.lastIdx+1;i<=idx;i++)for(const n of c.frames[i].ev){reelSound(n);if(n==='smash')reel.shake=22;else if(n==='net')reel.shake=12;else if(n==='point'||n==='game')reel.shake=Math.max(reel.shake,6)}
+    reel.lastIdx=idx}
+  else if(++reel.hold>(reel.cur<reel.order.length-1?45:100)){
+    if(reel.cur<reel.order.length-1)reelStartClip(reel.cur+1);
+    else if(reel.exporting)reelStopExport(false)}
+  if(reel.shake>0){reel.shake--;const a=reel.shake/6;reel.sx=Math.round((Math.random()-.5)*a*2);reel.sy=Math.round((Math.random()-.5)*a*2)}else reel.sx=reel.sy=0}
+function reelWho(c){return c.game==='one'?(c.w?'BLUE':'YOU'):NAME[c.w]}
+function drawEngineQR(x0,y0){const n=ENGINE_QR.length;R(x0,y0,n,n,CREDIT_COL);g.fillStyle='#000';
+  for(let r=0;r<n;r++){const bits=parseInt(ENGINE_QR[r],16).toString(2).padStart(n,'0');for(let i=0;i<n;i++)if(bits[i]==='1')g.fillRect(x0+i,y0+r,1,1)}}
+function drawReel(){const c=reel.order[reel.cur],idx=Math.min(c.frames.length-1,Math.floor(reel.pos)),sn=c.frames[idx];reelApply(sn,c);
+  const d=reel.pos-c.key,z=reelZoom(d),kf=c.frames[Math.min(c.key,c.frames.length-1)];
+  let fx=170,fy=125;if(c.man){const m=S.men[c.w];fx=m.x;fy=m.y-14;if(S.ball){fx+=clamp((S.ball.x-m.x)/2,-45,45);fy+=clamp((S.ball.y-S.ball.z-fy)/2,-30,30)}}   /* keep both the player and the ball in shot */else if(S.ball){fx=S.ball.x;fy=S.ball.y-S.ball.z*.5}else if(kf.b){fx=kf.b.x;fy=kf.b.y}
+  fx=clamp(fx,170/z,340-170/z);fy=clamp(fy,125/z,250-125/z);
+  R(0,0,340,250,'#000');
+  g.save();g.translate(170+reel.sx,125+reel.sy);g.scale(z,z);g.translate(-fx,-fy);
+  drawScene();
+  // the path of the winning shot
+  g.fillStyle=PC[c.w];if(!c.oops)for(let i=c.key;i<=idx;i+=3){const b=c.frames[i].b;if(b)g.fillRect(Math.round(b.x),Math.round(b.y-b.z)-3,2,2)}
+  g.restore();
+  if(sn.flash&&sn.flash%2){R(0,0,340,3,sn.flashCol);R(0,247,340,3,sn.flashCol)}
+  const rank=reel.order.length-reel.cur;
+  // countdown: the rank, and a pip for each clip
+  R(0,0,340,22,'rgba(0,0,0,.82)');
+  sayC(c.oops?(reel.order.length>1?'BLOOPER - NUMBER '+rank:'THE BLOOPER'):reel.order.length>1?'TOP '+reel.order.length+' - NUMBER '+rank:'THE HIGHLIGHT',3,rank===1?[TC.yellow,TC.white,TC.pink][(S.t>>3)%3]:TC.yellow);
+  for(let i=0;i<reel.order.length;i++)R(170-reel.order.length*6+i*12,23,8,3,i<=reel.cur?TC.yellow:'#4a4a55');
+  if(d>(c.oops?-6:-24)&&d<70||reel.hold>0){const w=Math.max(16*c.label.length,8*c.quip.length)+12;R(170-w/2,34,w,32,'rgba(0,0,0,.8)');
+    sayC(c.label,38,(S.t>>2)%2?CREDIT_COL:TC.white);smallC(c.quip,170,55,PC[c.w])}
+  // caption strip
+  R(0,212,340,38,'rgba(0,0,0,.82)');
+  smallC(reelWho(c)+' - '+fullName(COURTS[c.court]),reel.exporting?150:170,216,PC[c.w]);
+  if(reel.exporting){smallC('SBG TENNIS',146,228,TC.white);R(188,228,2,5,TC.white);R(188,234,2,2,TC.white);/* the console has no '!' character */smallC('CAPTURES COURTESY',150,239,CREDIT_COL);drawEngineQR(304,214)}
+  else if(reel.msgT>0){smallC(reel.msg,170,232,CREDIT_COL)}
+  else if(tOn){smallC('BUTTONS BELOW: CLIPS AND SAVING',170,232,TC.cyan)}
+  else if(joyId!==null){smallC('STICK LEFT/RIGHT CLIP - UP SWAP',170,228,TC.cyan);smallC('STICK DOWN EXIT - D GIF - V VIDEO',170,239,TC.cyan)}
+  else{smallC('ARROWS CLIP - SPACE AGAIN - S '+(reel.mode==='top'?'OOPS':'TOP 5'),170,228,TC.cyan);smallC('D SAVE GIF - V VIDEO - ESC EXIT',170,239,TC.cyan)}}
+// ---------------- saving: a looping GIF (built-in encoder, as in SHOWDOWN) or a video with sound
+const GIF_SCALE=2,GIF_MIN_MS=50;
+const gif={on:false,frames:[],times:[],pal:[],map:new Map(),cache:new Map(),last:0,tmp:null,tctx:null};
+function gifIndex(r,gr,b){const key=(r<<16)|(gr<<8)|b;let i=gif.map.get(key);if(i!==undefined)return i;
+  if(gif.pal.length<255){gif.pal.push([r,gr,b]);i=gif.pal.length;gif.map.set(key,i);return i}
+  i=gif.cache.get(key);if(i!==undefined)return i;let best=1,bd=1e9;
+  for(let k=0;k<gif.pal.length;k++){const q=gif.pal[k],d=(q[0]-r)**2+(q[1]-gr)**2+(q[2]-b)**2;if(d<bd){bd=d;best=k+1}}gif.cache.set(key,best);return best}
+function reelStartGif(){gif.frames=[];gif.times=[];gif.pal=[];gif.map=new Map();gif.cache=new Map();gif.last=0;
+  if(!gif.tmp){gif.tmp=document.createElement('canvas');gif.tmp.width=340;gif.tmp.height=250;gif.tctx=gif.tmp.getContext('2d',{willReadFrequently:true})}
+  gif.on=true;reel.kind='gif';reel.exporting=true;reel.file=null;reelStartClip(0)}
+// called after each drawn frame
+function reelCapture(){if(S.mode!=='reel'||!reel.exporting)return;
+  if(reel.kind==='video'){if(reel.vctx)reel.vctx.drawImage(cv,0,0,680,500);return}
+  if(!gif.on)return;const now=performance.now();if(gif.last&&now-gif.last<GIF_MIN_MS)return;gif.last=now;
+  gif.tctx.drawImage(cv,0,0);const d=gif.tctx.getImageData(0,0,340,250).data,px=new Uint8Array(340*250);
+  for(let i=0,j=0;i<px.length;i++,j+=4)px[i]=gifIndex(d[j],d[j+1],d[j+2]);gif.frames.push(px);gif.times.push(now)}
+function gifLzw(px,out){const CLEAR=256,EOI=257;let size=9,max=511,next=258;const dict=new Map();let cur=0,bits=0;const bytes=[];
+  const emit=c=>{cur|=c<<bits;bits+=size;while(bits>=8){bytes.push(cur&255);cur>>>=8;bits-=8}};
+  const bump=()=>{if(next>max&&size<12){size++;max=(1<<size)-1}};
+  emit(CLEAR);let pre=px[0];
+  for(let i=1;i<px.length;i++){const c=px[i],key=(pre<<8)|c,v=dict.get(key);if(v!==undefined){pre=v;continue}
+    emit(pre);bump();if(next<4096)dict.set(key,next++);else{emit(CLEAR);dict.clear();next=258;size=9;max=511}pre=c}
+  emit(pre);bump();emit(EOI);if(bits>0)bytes.push(cur&255);
+  out.push(8);for(let i=0;i<bytes.length;i+=255){const n=Math.min(255,bytes.length-i);out.push(n);for(let k=0;k<n;k++)out.push(bytes[i+k])}out.push(0)}
+function gifEncode(){const W=340,H=250,K=GIF_SCALE,fr=gif.frames,tm=gif.times,out=[];
+  const w16=v=>out.push(v&255,(v>>8)&255),str=s=>{for(const ch of s)out.push(ch.charCodeAt(0))};
+  str('GIF89a');w16(W*K);w16(H*K);out.push(0xF7,0,0,0,0,0);
+  for(let i=0;i<255;i++){const c=gif.pal[i]||[0,0,0];out.push(c[0],c[1],c[2])}
+  out.push(0x21,0xFF,0x0B);str('NETSCAPE2.0');out.push(3,1,0,0,0);
+  for(let f=0;f<fr.length;f++){const cur=fr[f],pv=f?fr[f-1]:null;let x0=0,y0=0,x1=W-1,y1=H-1;
+    if(pv){x0=W;y0=H;x1=-1;y1=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(cur[y*W+x]!==pv[y*W+x]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0)x0=y0=x1=y1=0}
+    const bw=x1-x0+1,bh=y1-y0+1,sw=bw*K,pix=new Uint8Array(sw*bh*K);
+    for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const i=(y0+y)*W+x0+x,v=pv&&cur[i]===pv[i]?0:cur[i];for(let a=0;a<K;a++){const row=(y*K+a)*sw+x*K;for(let b=0;b<K;b++)pix[row+b]=v}}
+    const delay=Math.max(2,Math.round((f+1<tm.length?tm[f+1]-tm[f]:700)/10));
+    out.push(0x21,0xF9,4,0x05,delay&255,(delay>>8)&255,0,0,0x2C);w16(x0*K);w16(y0*K);w16(sw);w16(bh*K);out.push(0);gifLzw(pix,out)}
+  out.push(0x3B);return new Blob([new Uint8Array(out)],{type:'image/gif'})}
+// hand the finished file over: the share sheet's button on phones, a download elsewhere
+function reelDeliver(blob,ext){const name='SBG_TENNIS_'+(reel.mode==='oops'?'BLOOPERS':'TOP_'+reel.order.length)+'.'+ext;
+  if(tOn){reel.file={blob,name};reel.msg='TAP SAVE / SHARE TO KEEP IT';reel.msgT=600;return}
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  reel.msg='SAVED '+(ext==='gif'?'GIF':'VIDEO')+' TO DOWNLOADS';reel.msgT=260}
+function reelShare(){const p=reel.file;if(!p)return;
+  const fallback=()=>{const url=URL.createObjectURL(p.blob),o=document.createElement('div');
+    o.style.cssText='position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#f6f2e8;font:700 14px monospace;text-align:center;padding:16px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;touch-action:auto';
+    ['pointerdown','pointerup','touchstart','touchend','click'].forEach(n=>o.addEventListener(n,e=>e.stopPropagation()));
+    const vid=!p.name.endsWith('gif'),m=document.createElement(vid?'video':'img');m.src=url;if(vid){m.controls=true;m.playsInline=true;m.loop=true}m.style.cssText='max-width:96%;max-height:58%;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto';
+    const t=document.createElement('div');t.textContent=vid?'PLAY IT, THEN USE ITS SHARE OR DOWNLOAD BUTTON. NO LUCK? CLOSE AND TRY SAVE GIF.':'PRESS AND HOLD THE PICTURE, THEN CHOOSE SAVE TO PHOTOS.';
+    const a=document.createElement('a');a.href=url;a.download=p.name;a.textContent='OR DOWNLOAD THE FILE';a.style.color='#6fe3ff';
+    const x=document.createElement('button');x.className='tb';x.textContent='CLOSE';x.onclick=()=>{o.remove();URL.revokeObjectURL(url)};
+    o.append(m,t,a,x);document.body.appendChild(o)};
+  try{const f=new File([p.blob],p.name,{type:p.blob.type});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'SBG TENNIS!'}).then(()=>{reel.msg='SENT - TAP AGAIN IF NEEDED';reel.msgT=240}).catch(e=>{if(!e||e.name!=='AbortError')fallback()});
+    else fallback()}catch(e){fallback()}}
+function reelStartVideo(){
+  if(!window.MediaRecorder){reel.msg='NO VIDEO HERE - PRESS D FOR GIF';reel.msgT=240;return}
+  try{const vc=document.createElement('canvas');vc.width=680;vc.height=500;vc.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
+    document.body.appendChild(vc);reel.vc=vc;reel.vctx=vc.getContext('2d');reel.vctx.imageSmoothingEnabled=false;reel.vctx.drawImage(cv,0,0,680,500);
+    const stream=vc.captureStream(30),c=ac();if(c.createMediaStreamDestination){reel.dest=c.createMediaStreamDestination();reel.dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}
+    const mt=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+    const ext=mt.includes('mp4')?'mp4':'webm';reel.chunks=[];reel.discard=false;
+    const rec=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:2000000}:{});reel.rec=rec;
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)reel.chunks.push(e.data)};
+    rec.onstop=()=>{if(reel.discard)return;const blob=new Blob(reel.chunks,{type:'video/'+ext});if(blob.size<2000){reel.msg='VIDEO FAILED - TRY THE GIF';reel.msgT=300;return}reelDeliver(blob,ext)};
+    reel.kind='video';reel.exporting=true;reel.file=null;reelStartClip(0);rec.start(250)}
+  catch(e){reelStopVideo(true);reel.msg='VIDEO FAILED - TRY THE GIF';reel.msgT=300}}
+function reelStopVideo(discard){reel.discard=discard;try{if(reel.rec&&reel.rec.state!=='inactive')reel.rec.stop()}catch(e){}
+  reel.exporting=false;reel.dest=null;reel.vctx=null;if(reel.vc)reel.vc.remove();reel.vc=null}
+function reelStopExport(discard){
+  if(reel.kind==='video'){reelStopVideo(discard);return}
+  gif.on=false;reel.exporting=false;if(discard){gif.frames=[];return}
+  reel.encoding=true;reel.msg='MAKING THE GIF - PLEASE WAIT';reel.msgT=99999;
+  setTimeout(()=>{try{const blob=gifEncode();reelDeliver(blob,'gif')}catch(e){reel.msg='GIF FAILED - PRESS V FOR VIDEO';reel.msgT=300}reel.encoding=false;gif.frames=[];gif.times=[]},80)}
+// ---------------- touch buttons for the reel
+const reelBtns=(()=>{const mk=(label,fn)=>{const b=document.createElement('button');b.className='tb small';b.textContent=label;b.style.display='none';
+    b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});b.addEventListener('click',e=>{e.preventDefault();fn()});tuiEl.appendChild(b);return b};
+  const step=d=>{if(reel.exporting||reel.encoding)return;reelStartClip(clamp(reel.cur+d,0,reel.order.length-1))};
+  return {top:mk('TOP 5',()=>enterReel('top')),oops:mk('BLOOPERS',()=>enterReel('oops')),swap:mk('BLOOPERS',()=>reelSwap()),prev:mk('PREV',()=>step(-1)),next:mk('NEXT',()=>step(1)),gif:mk('SAVE GIF',()=>{if(!reel.exporting&&!reel.encoding)reelStartGif()}),
+    vid:mk('VIDEO',()=>{if(!reel.exporting&&!reel.encoding)reelStartVideo()}),share:mk('SAVE / SHARE',()=>reelShare()),exit:mk('EXIT',()=>exitReel())}})();
+function reelTouchUI(){const inReel=S.mode==='reel',over=S.mode==='play'&&S.phase==='over'&&reelAvailable(),show=(b,on)=>{const v=on?'':'none';if(b.style.display!==v)b.style.display=v};
+  show(reelBtns.top,over&&reel.clips.length>0);show(reelBtns.oops,over&&reel.bloops.length>0);
+  show(reelBtns.swap,inReel&&reelList(reel.mode==='top'?'oops':'top').length>0);if(inReel){const t=reel.mode==='top'?'BLOOPERS':'TOP 5';if(reelBtns.swap.textContent!==t)reelBtns.swap.textContent=t}
+  for(const k of ['prev','next','gif','vid','exit'])show(reelBtns[k],inReel);show(reelBtns.share,inReel&&!!reel.file);
+  for(const b of tuiEl.children)if(!Object.values(reelBtns).includes(b))show(b,!inReel)}
+
 // ------------------------------------------------------------------ main loop: fixed 60 steps per second
 function tick(){if(S.mode==='boot')stepBoot();else if(S.mode==='cover')updateCover();
   else if(S.mode==='select'){if(typed.includes('ESC')&&window.SBSArcade&&SBSArcade.embedded)SBSArcade.quit();else updateSelect()}
+  else if(S.mode==='reel')updateReel();
   else if(S.mode==='court'){if(typed.includes('ESC')||typed.includes('MENU'))toSelect();else updateCourt()}
   else if(S.mode==='play'){if(typed.includes('ESC')||typed.includes('MENU')||edge('start'))toSelect();else update()}
   typed=[];prev={};for(const n of ['left','right','up','down','fire','start'])prev[n]=!!press(n)}
 let last=performance.now(),acc=0;
 function frame(t){acc+=Math.min(.1,(t-last)/1000);last=t;pollPad();
   if(tPaused||joyLost)acc=0;let n=0;while(acc>=1/60&&n<4){acc-=1/60;tick();n++}
-  draw();overlay();requestAnimationFrame(frame)}
-if(location.hash==='#test'){window.TN={S:()=>S,tick,newGame,toCourt,toSelect,keys,typed:t=>typed.push(t),draw:()=>draw(),stop:()=>{tPaused=true},cpuInput,cpuAim,forecast,bot:f=>{testInput=f}}}
+  draw();reelCapture();overlay();reelTouchUI();requestAnimationFrame(frame)}
+if(location.hash==='#test'){window.TN={reel,enterReel,reelSwap,exitReel,reelCapture,reelStopExport,S:()=>S,tick,newGame,toCourt,toSelect,keys,typed:t=>typed.push(t),draw:()=>draw(),stop:()=>{tPaused=true},cpuInput,cpuAim,forecast,bot:f=>{testInput=f}}}
 // ---- Stoney Bros Arcade hooks (no-ops outside the arcade) ----
 (function(){if(typeof SBSArcade==='undefined')return;let last=null,done=false;
   setInterval(()=>{try{if(S.mode!=='play')return;const sc=S.game==='wall'?S.score:S.games[0],over=S.phase==='over';

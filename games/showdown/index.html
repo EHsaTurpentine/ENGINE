@@ -180,6 +180,7 @@ const SCREEN_TITLE  = 'title';
 const SCREEN_HISCORE = 'hiscore';
 const SCREEN_REEL    = 'reel';
 const SCREEN_CONTROLS = 'controls';
+const SCREEN_LOOKS = 'looks';
 const SELECT_IDLE   = 0;                // waiting for 1 / 2
 const SELECT_CHOOSE = 1;                // number shown, countdown running
 const SELECT_DIFF   = 2;                // Stage 8: 1P difficulty pick
@@ -472,6 +473,98 @@ const ART_ATLAS = {
        B = hat + shirt (player colour), H = face, K = belt, L = trousers/boots, G = gun.
        Silhouette locked to the old 16-row figure grid; gun sits on rows 7-8
        (the bullet spawn height). */
+    /* ---- GUNFIGHTER cowboys: decoded straight from the Gunfighter (Europe) ROM, 16 bytes per pose at 0x538, stored bottom row first.
+       One colour per player, as the console drew them. ---- */
+    gf_stand: [
+      '...BB...',
+      '.BBBBBB.',
+      '...BB...',
+      '....B...',
+      '.BBBBBB.',
+      '.B.BB.B.',
+      'B..BB..B',
+      'B..BB..B',
+      'B..BB..B',
+      '..BBBB..',
+      '..BBBB..',
+      '.BB..BB.',
+      '.B....B.',
+      '.B....B.',
+      '.B....B.',
+      'BB....BB',
+    ],
+    gf_walk_a: [
+      '...BB...',
+      '.BBBBBB.',
+      '...BB...',
+      '....B...',
+      '...BB...',
+      '..BBBB..',
+      '..BBBB..',
+      '.B.BB.B.',
+      'B..BB..B',
+      'B..BB..B',
+      '...BB...',
+      '...B.B..',
+      '..B...B.',
+      '..B...B.',
+      '.B.....B',
+      'BB....BB',
+    ],
+    gf_walk_b: [
+      '...BB...',
+      '.BBBBBB.',
+      '...BB...',
+      '....B...',
+      '...BB...',
+      '..BBBB..',
+      '..BBBB..',
+      '.B.BBB..',
+      'B..BB.B.',
+      'B..BB..B',
+      '...BB..B',
+      '..B.B...',
+      '.B...B..',
+      '.B....B.',
+      '.B....B.',
+      'BB...B..',
+    ],
+    gf_fire: [
+      '.....BB.',
+      '...BBBBB',
+      '.....BB.',
+      '......B.',
+      '.B...BB.',
+      'BBBBBBB.',
+      '.BBBBBBB',
+      '.....BBB',
+      '.....BBB',
+      '.....BBB',
+      '.....BBB',
+      '....BBB.',
+      '....B.B.',
+      '...B..B.',
+      '...B..B.',
+      '..BB.BB.',
+    ],
+    gf_hit: [
+      '....BB..',
+      '..BBBBB.',
+      '....BB..',
+      '.....B..',
+      '....BB..',
+      '...BBB..',
+      '.BBBBB..',
+      'BB..BBB.',
+      '....BBB.',
+      '....BBB.',
+      '....BB..',
+      '....BB..',
+      '...B..B.',
+      '...B..B.',
+      '..BB..B.',
+      '.....BB.',
+    ],
     figure_stand: [
       '..BBBB..',
       '..BBBB..',
@@ -604,7 +697,7 @@ const ATLAS_FRAMES = {};
 // Stage 4: pre-render placeholder sprites + the one drawing entry point
 // ------------------------------------------------------------------
 const PLAYER_BODY  = ['#E02828', '#3366FF'];  // P1 body (red), P2 body (blue)
-const FIGURE_NAMES = ['figure_stand', 'figure_walk_a', 'figure_walk_b', 'figure_fire', 'figure_hit'];
+const FIGURE_NAMES = ['figure_stand', 'figure_walk_a', 'figure_walk_b', 'figure_fire', 'figure_hit', 'gf_stand', 'gf_walk_a', 'gf_walk_b', 'gf_fire', 'gf_hit'];
 const SINGLE_NAMES = ['obstacle', 'bullet'];
 
 // Trees: each scenery object is a different-coloured tree; shooting one flashes
@@ -621,7 +714,7 @@ let atlasImageReady = false;
 // Renders one pixel-map sprite to its own small offscreen canvas. The body
 // character is filled with the given tint (per-player body color); other
 // palette chars use ART_ATLAS.PALETTE; '.' is transparent.
-function renderPixelSprite(rows, bodyTint) {
+function renderPixelSprite(rows, bodyTint, pal) {
   const h = rows.length;
   let w = 0;
   for (let i = 0; i < h; i++) if (rows[i].length > w) w = rows[i].length;
@@ -634,13 +727,236 @@ function renderPixelSprite(rows, bodyTint) {
     for (let ci = 0; ci < row.length; ci++) {
       const ch = row[ci];
       if (ch === '.') continue;
-      const col = (ch === ART_ATLAS.BODY_CHAR) ? bodyTint : ART_ATLAS.PALETTE[ch];
+      const col = (ch === ART_ATLAS.BODY_CHAR) ? bodyTint : (pal || ART_ATLAS.PALETTE)[ch];
       if (!col) continue;
       g.fillStyle = col;
       g.fillRect(ci, r, 1, 1);
     }
   }
   return c;
+}
+
+// ------------------------------------------------------------------
+// LOOKS: every match, both cowboys get a fresh look built from interchangeable parts (head, body, legs, accessory, skin
+// tone), so you almost never see the same pair twice. All original character types: no real people, no borrowed characters.
+// The LOOKS screen (L on SELECT GAME) lets you lock either side to a named look; the named ones unlock through play.
+// GUNFIGHTER ignores all of this and always draws the ROM's own cowboys.
+// ------------------------------------------------------------------
+Object.assign(ART_ATLAS.PALETTE, { R: '#D83A2E', Y: '#F2C230', D: '#1B1B26', S: '#B8C0CC', C: '#58C8E8', N: '#5CB85C', O: '#F08020', P: '#9A5CD8' });
+const LOOK_SKINS = ['#D8B878', '#F1C27D', '#8D5524', '#C68642', '#FFDBAC', '#6B4423', '#E0AC69', '#3B2F2F', '#E8B4A0', '#A9744F'];
+// Heads: rows 0-4 of the figure (hat/hair/face). B = the player's colour, H = skin.
+const LOOK_HEADS = [
+  ['COWBOY',   ['..BBBB..', '..BBBB..', 'BBBBBBBB', '..HHHH..', '..HHHH..']],
+  ['SHERIFF',  ['..BBBB..', '..BBBB..', 'BYYYYYYB', '..HHHH..', '..HHHH..']],
+  ['OUTLAW',   ['..BBBB..', '.BBBBBB.', 'BBBBBBBB', '..HHHH..', '..RRRR..']],
+  ['PROSPECTOR', ['........', '..BBB...', '.BBBBBB.', '..HHHH..', '..WWWW..']],
+  ['PIRATE',   ['..BBBB..', '.BBBBBB.', 'BBBBBBBB', '.DHHHH..', '..HHHH..']],
+  ['VIKING',   ['W..BB..W', 'WBBBBBBW', '.BBBBBB.', '..HHHH..', '..YYYY..']],
+  ['KING',     ['Y.YYYY.Y', 'YYYYYYYY', '..HHHH..', '..HHHH..', '..WWWW..']],
+  ['WIZARD',   ['....B...', '...BB...', '..BBBB..', 'BBBBBBBB', '..WWWW..']],
+  ['MONK',     ['........', '...HH...', '..HHHH..', '..HHHH..', '...HH...']],
+  ['HIGH PRIEST', ['...BB...', '..BBBB..', '.BBYYBB.', '..HHHH..', '..HHHH..']],
+  ['SAINT',    ['.YYYYYY.', '...HH...', '..HHHH..', '..HHHH..', '...HH...']],
+  ['NINJA',    ['..DDDD..', '.DDDDDD.', '.DWWWWD.', '.DDDDDD.', '..DDDD..']],
+  ['ASTRONAUT', ['..SSSS..', '.SCCCCS.', '.SCHHCS.', '.SCCCCS.', '..SSSS..']],
+  ['ROBOT',    ['...S....', '..SSSS..', '.SCSSCS.', '.SSSSSS.', '..SSSS..']],
+  ['ALIEN',    ['..NNNN..', '.NNNNNN.', 'NNDNNDNN', '.NNNNNN.', '...NN...']],
+  ['GHOST',    ['..WWWW..', '.WWWWWW.', '.WDWWDW.', '.WWDDWW.', '.WWWWWW.']],
+  ['CHEF',     ['.WWWWWW.', 'WWWWWWWW', '.WWWWWW.', '..HHHH..', '..HHHH..']],
+  ['PAINTER',  ['..BBBB..', '.BBBBBBB', '..HHHH..', '..HHHH..', '..HHHH..']],
+  ['PUNK',     ['...RR...', '...RR...', '..HHHH..', '..HHHH..', '..HHHH..']],
+  ['PHARAOH',  ['YYYYYYYY', '.YBYYBY.', '..HHHH..', '..HHHH..', '...YY...']],
+  ['SAMURAI',  ['..S..S..', '.SSSSSS.', 'SSSSSSSS', '..HHHH..', '..HHHH..']],
+  ['JESTER',   ['B..BB..B', 'BBBBBBBB', '.BBBBBB.', '..HHHH..', '..HHHH..']],
+  ['BUCKET HAT', ['........', '.BBBBBB.', 'BBBBBBBB', '..HHHH..', '..HHHH..']],
+  ['DUCK',     ['..YYY...', '.YYYYY..', '.YDYYOO.', '.YYYYOO.', '..YYYY..']],
+  ['SKELETON', ['..WWWW..', '.WWWWWW.', '.WDWWDW.', '..WWWW..', '..WDWD..']],
+  ['BUNNY',    ['.WW..WW.', '.WW..WW.', '.WWWWWW.', '.WDWWDW.', '..WWWW..']],
+  ['TOP HAT',  ['..DDDD..', '..DDDD..', 'DDDDDDDD', '..HHHH..', '..HHHH..']],
+  ['FIREFIGHTER', ['..RRRR..', '.RRRRRR.', 'RRRRRRRR', '..HHHH..', '..HHHH..']],
+  ['HARD HAT', ['........', '..YYYY..', 'YYYYYYYY', '..HHHH..', '..HHHH..']],
+  ['SOMBRERO', ['...BB...', '..BBBB..', 'BBBBBBBB', '..HHHH..', '..HHHH..']],
+  ['WITCH',    ['...D....', '..DD....', '.DDDD...', 'DDDDDDDD', '..NNNN..']],
+  ['BEEKEEPER', ['.WWWWWW.', 'WWWWWWWW', 'WDDDDDDW', 'W.DDDD.W', '.WWWWWW.']],
+  ['DETECTIVE', ['..DDDD..', 'DDDDDDDD', '..HHHH..', '.DHHHHD.', '..HHHH..']],
+];
+// Bodies: rows 5-15 patches ('_' keeps what is there; the gun hand is never overwritten).
+const LOOK_BODIES = [
+  ['STANDARD', {}],
+  ['VEST',     { 6: '.BKBBKB.', 7: '.BKBBK__', 8: '.BKBBKB.' }],
+  ['ROBE',     { 10: '.BBBBBB.', 11: '.BBBBBB.', 12: 'BBBBBBBB', 13: 'BBBBBBBB', 14: 'BBBBBBBB', 15: '.LL..LL.' }],
+  ['PONCHO',   { 5: 'BBBBBBBB', 6: 'BBBBBBBB', 7: 'BBBBBBBB', 8: '.BBBBBB.' }],
+  ['CAPE',     { 5: 'RR______', 6: 'RR______', 7: 'RR______', 8: 'RR______', 9: 'R_______', 10: 'R_______', 11: 'R_______' }],
+  ['ARMOUR',   { 6: '.SSSSSS.', 7: '.SSSSS__', 8: '.SSSSSS.', 9: '..SSSS..' }],
+  ['APRON',    { 8: '.BWWWWB.', 9: '..WWWW..', 10: '..WWWW..' }],
+  ['SPACESUIT', { 5: '.WWWWWW.', 6: '.WWWWWW.', 7: '.WWWWW__', 8: '.WWWWWW.', 9: '..WWWW..', 10: '..WWWW..' }],
+  ['JETPACK',  { 6: 'SS______', 7: 'SS______', 8: 'SS______', 9: 'SS______' }],
+  ['STRIPES',  { 6: '.WBWBWB.', 7: '.BWBWB__', 8: '.WBWBWB.', 9: '..WBWB..' }],
+  ['SASH',     { 6: '.RB_____', 7: '..RB____', 8: '...RB___', 9: '....RB__' }],
+  ['TUXEDO',   { 6: '.DDWWDD.', 7: '.DDWWD__', 8: '.DDWWDD.', 9: '..DDDD..', 10: '..DDDD..' }],
+  ['TOGA',     { 5: '.BBBBWW.', 6: '.BBBBWW.', 7: '.BBBBW__', 8: '.WWWWWW.', 9: '..WWWW..', 10: '.WWWWWW.', 11: '.WWWWWW.' }],
+  ['BONES',    { 6: '.WBWBWB.', 7: '.WBWBW__', 8: '.WBWBWB.', 9: '..W..W..' }],
+];
+// Legs: every 'L' from a row down turns into this colour char (H = bare skin).
+const LOOK_LEGS = [['TROUSERS', 99, 'L'], ['DARK', 11, 'D'], ['WHITE', 11, 'W'], ['RED', 11, 'R'], ['GREEN', 11, 'N'], ['SHORTS', 13, 'H'], ['BOOTS', 14, 'D'], ['GOLD', 11, 'Y'], ['PURPLE', 11, 'P'], ['TIGHTS', 11, 'C']];
+// Accessories: extra patches on top.
+const LOOK_ACCS = [
+  ['', {}], ['', {}], ['', {}], ['', {}],
+  ['SCARF',     { 5: '.RRRRRR.' }],
+  ['SHADES',    { 3: '.DDDDDD.' }],
+  ['MUSTACHE',  { 4: '.DDDDDD.' }],
+  ['WINGS',     { 5: 'W______W', 6: 'W______W', 7: 'WW_____W' }],
+  ['BANDOLIER', { 6: '.KB_____', 7: '..KB____', 8: '...KB___' }],
+  ['MEDALS',    { 6: '..Y_Y___', 7: '___Y____' }],
+  ['TAIL',      { 12: 'O_______', 13: 'OO______', 14: '.O______' }],
+];
+function lookRows(rows, look) {
+  if (!look) return rows;
+  const out = rows.slice();
+  const head = LOOK_HEADS[look.h][1];
+  for (let r = 0; r < 5; r++) out[r] = head[r];
+  const patch = function (p) {
+    Object.keys(p).forEach(function (k) {
+      const r = +k, src = p[k], base = out[r].split('');
+      for (let c = 0; c < 8; c++) if (src[c] !== '_' && base[c] !== 'G') base[c] = src[c];
+      out[r] = base.join('');
+    });
+  };
+  patch(LOOK_BODIES[look.b][1]);
+  const lg = LOOK_LEGS[look.l];
+  for (let r = lg[1]; r < 16; r++) if (r < 16) out[r] = out[r].replace(/L/g, lg[2]);
+  patch(LOOK_ACCS[look.a][1]);
+  return out;
+}
+function lookName(look) {
+  if (look.name) return look.name;
+  const acc = LOOK_ACCS[look.a][0];
+  const body = LOOK_BODIES[look.b][0];
+  return LOOK_HEADS[look.h][0] + (body === 'STANDARD' ? '' : ' ' + body) + (acc ? ' + ' + acc : '');
+}
+function randomLook() {
+  const R = function (n) { return Math.floor(Math.random() * n); };
+  if (R(12) === 0) return { og: true, s: 0, name: 'OG COWBOY' };
+  return { h: R(LOOK_HEADS.length), b: R(LOOK_BODIES.length), l: R(LOOK_LEGS.length), a: R(LOOK_ACCS.length), s: R(LOOK_SKINS.length) };
+}
+const BASE_FIG = ['figure_stand', 'figure_walk_a', 'figure_walk_b', 'figure_fire', 'figure_hit'];
+function buildLookSprites(i, look) {
+  const pal = Object.assign({}, ART_ATLAS.PALETTE);
+  if (look && !look.og) pal.H = LOOK_SKINS[look.s];
+  for (let k = 0; k < BASE_FIG.length; k++) {
+    const src = (look && look.og) ? ART_ATLAS.SPRITES['gf_' + BASE_FIG[k].slice(7)] : ART_ATLAS.SPRITES[BASE_FIG[k]];   // OG = the ROM's own cowboys
+    spriteCache[BASE_FIG[k]][i] = renderPixelSprite(lookRows(src, look && look.og ? null : look), PLAYER_BODY[i], pal);
+  }
+}
+// Named looks. need: w = matches won, sh = 10-0 shutouts, st = ARCADE stages cleared.
+function mkPreset(name, head, body, legs, acc, skin, need) {
+  const f = function (list, n) { for (let i = 0; i < list.length; i++) if (list[i][0] === n) return i; return 0; };
+  return { n: name, look: { h: f(LOOK_HEADS, head), b: f(LOOK_BODIES, body), l: f(LOOK_LEGS, legs), a: f(LOOK_ACCS, acc), s: skin, name: name }, need: need || null };
+}
+const LOOK_PRESETS = [
+  { n: 'RANDOM', look: null, need: null },
+  { n: 'OG COWBOY', look: { og: true, s: 0, name: 'OG COWBOY' }, need: null },
+  mkPreset('COWBOY', 'COWBOY', 'STANDARD', 'TROUSERS', '', 0),
+  mkPreset('OUTLAW', 'OUTLAW', 'PONCHO', 'BOOTS', '', 3),
+  mkPreset('SHERIFF', 'SHERIFF', 'VEST', 'BOOTS', 'MEDALS', 1),
+  mkPreset('PROSPECTOR', 'PROSPECTOR', 'APRON', 'TROUSERS', '', 5),
+  mkPreset('PIRATE', 'PIRATE', 'SASH', 'DARK', 'BANDOLIER', 2, { w: 1 }),
+  mkPreset('NINJA', 'NINJA', 'STANDARD', 'DARK', 'SCARF', 0, { w: 2 }),
+  mkPreset('CHEF', 'CHEF', 'APRON', 'WHITE', '', 4, { w: 3 }),
+  mkPreset('VIKING', 'VIKING', 'ARMOUR', 'BOOTS', 'BANDOLIER', 8, { w: 4 }),
+  mkPreset('ASTRONAUT', 'ASTRONAUT', 'SPACESUIT', 'WHITE', '', 0, { w: 5 }),
+  mkPreset('THE KING', 'KING', 'CAPE', 'GOLD', 'MEDALS', 6, { w: 6 }),
+  mkPreset('WIZARD', 'WIZARD', 'ROBE', 'PURPLE', '', 9, { w: 7 }),
+  mkPreset('SAMURAI', 'SAMURAI', 'ARMOUR', 'RED', '', 4, { w: 8 }),
+  mkPreset('ROBOT', 'ROBOT', 'JETPACK', 'TIGHTS', '', 0, { w: 10 }),
+  mkPreset('ALIEN', 'ALIEN', 'SPACESUIT', 'GREEN', '', 0, { w: 12 }),
+  mkPreset('PHARAOH', 'PHARAOH', 'TOGA', 'GOLD', 'MEDALS', 3, { w: 14 }),
+  mkPreset('JESTER', 'JESTER', 'STRIPES', 'RED', '', 8, { w: 16 }),
+  mkPreset('PAINTER', 'PAINTER', 'APRON', 'TROUSERS', 'SCARF', 4, { w: 18 }),
+  mkPreset('HIGH PRIEST', 'HIGH PRIEST', 'ROBE', 'WHITE', 'MEDALS', 1, { sh: 1 }),
+  mkPreset('SAINT', 'SAINT', 'ROBE', 'WHITE', 'WINGS', 4, { sh: 2 }),
+  mkPreset('MONK', 'MONK', 'ROBE', 'TROUSERS', '', 6, { sh: 3 }),
+  mkPreset('GHOST', 'GHOST', 'ROBE', 'WHITE', '', 0, { sh: 4 }),
+  mkPreset('SKELETON', 'SKELETON', 'BONES', 'WHITE', '', 0, { sh: 5 }),
+  mkPreset('RUBBER DUCK', 'DUCK', 'STANDARD', 'GOLD', '', 0, { st: 2 }),
+  mkPreset('BUNNY', 'BUNNY', 'TUXEDO', 'WHITE', 'TAIL', 0, { st: 3 }),
+  mkPreset('DETECTIVE', 'DETECTIVE', 'TUXEDO', 'DARK', 'SHADES', 7, { st: 4 }),
+];
+const LOOKS_KEY = 'showdown2026.looks';
+const lookStats = { w: 0, sh: 0, st: 0, p: [0, 0] };       // p = chosen preset index per side (0 = RANDOM)
+const curLook = [null, null];
+let newLooks = [];                                           // names unlocked by the match that just ended
+function loadLooks() { try { const o = JSON.parse(localStorage.getItem(LOOKS_KEY) || '{}'); ['w', 'sh', 'st'].forEach(function (k) { lookStats[k] = o[k] | 0; }); if (o.p && o.p.length === 2) lookStats.p = [o.p[0] | 0, o.p[1] | 0]; } catch (e) { /* blocked or corrupt */ } }
+function saveLooks() { try { localStorage.setItem(LOOKS_KEY, JSON.stringify(lookStats)); } catch (e) { /* blocked */ } }
+function presetOpen(p) { if (!p.need) return true; for (const k in p.need) if (lookStats[k] < p.need[k]) return false; return true; }
+function presetNeedText(p) { if (!p.need) return ''; if (p.need.w) return 'WIN ' + p.need.w + ' MATCH' + (p.need.w > 1 ? 'ES' : ''); if (p.need.sh) return p.need.sh + ' SHUTOUT' + (p.need.sh > 1 ? 'S' : '') + ' (10-0)'; return 'CLEAR ARCADE STAGE ' + p.need.st; }
+function bumpLookStat(key) {
+  const wasOpen = LOOK_PRESETS.map(presetOpen);
+  lookStats[key] += 1;
+  LOOK_PRESETS.forEach(function (p, i) { if (!wasOpen[i] && presetOpen(p)) newLooks.push(p.n); });
+  saveLooks();
+}
+function rollLooks() {
+  if (gunfighter) { buildLookSprites(0, null); buildLookSprites(1, null); curLook[0] = curLook[1] = null; return; }
+  for (let i = 0; i < 2; i++) {
+    const p = LOOK_PRESETS[lookStats.p[i]] || LOOK_PRESETS[0];
+    curLook[i] = (p.look && presetOpen(p) && !demo) ? p.look : randomLook();
+    buildLookSprites(i, curLook[i]);
+  }
+}
+// ---- LOOKS screen ----
+const lk = { side: 0, t: 0, pv: [null, null], pvT: 0, view: [0, 0], nU: true, nD: true, nL: true, nR: true };
+function openLooks() {
+  screen = SCREEN_LOOKS; lk.side = 0; lk.t = 0; lk.pvT = 0; lk.view = [lookStats.p[0], lookStats.p[1]]; lk.pv = [randomLook(), randomLook()];
+  lk.nU = lk.nD = lk.nL = lk.nR = true; musicStart(); sfx('ready'); updateMouseCursor();
+}
+function updateLooks() {
+  lk.t += 1;
+  const k = keysPressedThisStep, g = pads[0];
+  const pU = !!(g && g.up), pD = !!(g && g.down), pL = !!(g && g.left), pR = !!(g && g.right);
+  const up = k.has('ArrowUp') || k.has('KeyW') || (pU && !lk.nU), dn = k.has('ArrowDown') || k.has('KeyS') || (pD && !lk.nD);
+  const lf = k.has('ArrowLeft') || k.has('KeyA') || (pL && !lk.nL), rt = k.has('ArrowRight') || k.has('KeyD') || (pR && !lk.nR);
+  lk.nU = pU; lk.nD = pD; lk.nL = pL; lk.nR = pR;
+  if (up || dn) { lk.side ^= 1; sfx('bounce'); }
+  const n = LOOK_PRESETS.length;
+  if (lf || rt) {
+    lk.view[lk.side] = (lk.view[lk.side] + (rt ? 1 : n - 1)) % n; sfx('bounce');
+    if (presetOpen(LOOK_PRESETS[lk.view[lk.side]])) { lookStats.p[lk.side] = lk.view[lk.side]; saveLooks(); }
+  }
+  lk.pvT += 1;
+  if (lk.pvT % 50 === 0) lk.pv = [randomLook(), randomLook()];
+  if (k.has('Escape') || k.has('Backspace') || k.has('Enter') || k.has('NumpadEnter') || k.has('Space') || k.has('Digit1') || padEdge.a || padEdge.b || padEdge.start) { sfx('select'); setScreen(SCREEN_SELECT); }
+}
+const lkCanvasCache = {};
+function lookCanvas(look, pi, dim) {
+  const key = (look ? lookName(look) + look.s : 'base') + pi + (dim ? 'd' : '');
+  if (!lkCanvasCache[key]) {
+    const pal = Object.assign({}, ART_ATLAS.PALETTE); if (look && !look.og) pal.H = LOOK_SKINS[look.s];
+    let rows = (look && look.og) ? ART_ATLAS.SPRITES.gf_stand : lookRows(ART_ATLAS.SPRITES.figure_stand, look);
+    if (dim) { rows = rows.map(function (r) { return r.replace(/[^.]/g, 'L'); }); pal.L = '#2a2a2a'; }
+    lkCanvasCache[key] = renderPixelSprite(rows, dim ? '#2a2a2a' : PLAYER_BODY[pi], pal);
+  }
+  return lkCanvasCache[key];
+}
+function drawLooks() {
+  fillBlack();
+  drawCenter('LOOKS', 8, '#ffd23f');
+  for (let s = 0; s < 2; s++) {
+    const y0 = 26 + s * 92, sel = lk.side === s, idx = lk.view[s], pr = LOOK_PRESETS[idx], open = presetOpen(pr);
+    const col = PLAYER_BODY[s];
+    if (sel) { ctx.fillStyle = '#3a2f1a'; ctx.fillRect(6, y0 - 3, PLAYFIELD_W - 12, 86); }
+    drawCenter((s === 0 ? 'P1 RED' : (mode === 1 ? 'P2 BLUE (COMPUTER)' : 'P2 BLUE')), y0, col);
+    const look = pr.look || lk.pv[s];
+    ctx.imageSmoothingEnabled = false;
+    const cv = lookCanvas(look, s, !open);
+    ctx.drawImage(cv, 0, 0, 8, 16, Math.floor(PLAYFIELD_W / 2) - 12, y0 + 12, 24, 48);
+    if (sel) { drawText('<', 14, y0 + 32, '#ffd23f'); drawText('>', PLAYFIELD_W - 20, y0 + 32, '#ffd23f'); }
+    drawCenter(open ? pr.n : '? ? ?', y0 + 66, open ? COLOR.white : '#8a7a5a');
+    if (!open) drawCenter(presetNeedText(pr), y0 + 75, '#ff7a3d');
+    else if (idx === 0) drawCenter(lookName(look), y0 + 75, '#8a7a5a');
+  }
+  drawCenter('UP/DOWN SIDE  L/R LOOK', TOTAL_H - 20, '#8a7a5a');
+  drawCenter('ENTER DONE', TOTAL_H - 10, COLOR.cyan);
 }
 
 // Builds the whole sprite cache at boot (per-player tints for figures).
@@ -713,10 +1029,11 @@ function drawSprite(name, x, y, opts) {
 // else moving -> walk_a/walk_b ; else -> figure_stand. (Cosmetic only.)
 function pickFigureSprite(i) {
   const p = players[i];
-  if (roundState === ROUND_HIT && struck[i]) return 'figure_hit';
-  if (p.anim.fireTimer > 0) return 'figure_fire';
-  if (p.anim.moving) return (p.anim.walkFrame === 0) ? 'figure_walk_a' : 'figure_walk_b';
-  return 'figure_stand';
+  const pre = gunfighter ? 'gf_' : 'figure_';          // GUNFIGHTER draws the ROM's own cowboys
+  if (roundState === ROUND_HIT && struck[i]) return pre + 'hit';
+  if (p.anim.fireTimer > 0) return pre + 'fire';
+  if (p.anim.moving) return pre + ((p.anim.walkFrame === 0) ? 'walk_a' : 'walk_b');
+  return pre + 'stand';
 }
 
 // ------------------------------------------------------------------
@@ -1605,7 +1922,10 @@ function touchButtons() {
     B.push({ l: '1 PLAYER', f: tuiKey('Digit1'), c: 'go' });
     if (arcadeUnlocked) B.push({ l: 'ARCADE', f: tuiKey('Digit3') });
     if (gunfighterUnlocked) B.push({ l: 'GUNFIGHTER', f: tuiKey('Digit4') });
+    B.push({ l: 'LOOKS', f: tuiKey('KeyL'), c: 'small' });
     if (arcadeEmbedded()) B.push({ l: 'EXIT', f: tuiKey('Escape'), c: 'small' });
+  } else if (screen === SCREEN_LOOKS) {
+    arrows();
   } else if (screen === SCREEN_CONTROLS) {
     if (ctl.editing) arrows();
     else B.push({ l: 'BACK', f: tuiKey('Escape') }, { l: 'NAME', f: tuiKey('KeyN') }, { l: 'OK', f: tuiKey('Enter'), c: 'go' });
@@ -2280,6 +2600,7 @@ function stageClear() {
   addPoints(0, bonus);
   stageBonus = bonus;
   stage += 1;
+  if (!demo) { newLooks = []; bumpLookStat('st'); }
   if (stage >= 4 && !demo && !gunfighterUnlocked) {            // clearing stage 3 unlocks GUNFIGHTER
     gunfighterUnlocked = true; gfJustUnlocked = true;
     try { localStorage.setItem(GF_KEY, '1'); } catch (e) { /* blocked */ }
@@ -2334,6 +2655,7 @@ function beginRound() {
 
 function setupGame() {
   ai.level = gunfighter ? GF_LEVEL : 0;
+  rollLooks();
   if (!demo) reelReset(true);
   players[0] = makePlayer(0);
   players[1] = makePlayer(1);
@@ -2389,6 +2711,7 @@ function updateSelect() {
       (keysPressedThisStep.has('Escape') || keysPressedThisStep.has('Backspace') || padEdge.b)) { SBSArcade.quit(); return; }
   if (select.phase === SELECT_IDLE) {
     select.viaPad = !!(padEdge.a || padEdge.b || padEdge.start);        // chose with the controller: offer CONTROLLER next
+    if (keysPressedThisStep.has('KeyL')) { sfx('select'); openLooks(); return; }
     if (keysPressedThisStep.has('Digit1') || keysPressedThisStep.has('Numpad1') || padEdge.a || padEdge.start) {
       select.phase = SELECT_CHOOSE;
       select.choice = 1; select.v = 'classic'; select.shown = '1';
@@ -2566,6 +2889,11 @@ function afterRoundClassic() {
   const hi = Math.max(scores[0], scores[1]);
   if (hi >= KILLS_TO_WIN && scores[0] !== scores[1]) {
     winningIndex = scores[0] > scores[1] ? 0 : 1;
+    if (!demo && !gunfighter) {                                  // LOOKS progress: matches won and shutouts
+      newLooks = [];
+      bumpLookStat('w');
+      if (scores[0] === 10 && scores[1] === 0 || scores[1] === 10 && scores[0] === 0) bumpLookStat('sh');
+    }
     if (!demo && mode === 1 && winningIndex === 0 && scores[1] === 0 && !(melee && melee.fin)) {            // 10-0 over player 2 unlocks ARCADE
       justUnlocked = !arcadeUnlocked;
       arcadeUnlocked = true;
@@ -3675,7 +4003,7 @@ function drawSelect() {
     drawGlyphScaled(L.ch, tx + i * adv, ty, L.col, sc);
     drawGlyphScaled(L.ch, tx + i * adv + 1, ty, L.col, sc);
   }
-  if (select.phase === SELECT_IDLE) drawCenter(touch.enabled ? 'TAP TO PLAY' : 'PRESS 1 TO PLAY', TOTAL_H - 22, '#8a7a5a');
+  if (select.phase === SELECT_IDLE) { drawCenter(touch.enabled ? 'TAP TO PLAY' : 'PRESS 1 TO PLAY', TOTAL_H - 22, '#8a7a5a'); drawCenter('L  LOOKS', TOTAL_H - 11, '#5a4e38'); }
   // The chosen number appears once a game has been picked, as on the original
   if (select.phase === SELECT_CHOOSE) {
     const ch = select.shown || String(select.choice);
@@ -3754,7 +4082,7 @@ function drawStruckFigure(i) {
   const quarter = landed ? 1 : (Math.floor(T / HIT_SPIN_STEPS) % 4);
   const cx = Math.max(8, Math.min(PLAYFIELD_W - 8, p.x + FIG_W / 2 + drift));
   const cy = p.y + FIG_H / 2 - lift;
-  const img = spriteCache.figure_hit[i];
+  const img = spriteCache[gunfighter ? 'gf_hit' : 'figure_hit'][i];
   ctx.save();
   ctx.translate(Math.round(cx), Math.round(cy));
   if (i === 1) ctx.scale(-1, 1);                                  // P2 faces left
@@ -3854,6 +4182,9 @@ function drawBanner() {
   if (judgeMode) { const cm = 'TE TACITE IUDICO', cw = textWidth(cm); ctx.fillStyle = COLOR.black; ctx.fillRect(Math.floor((PLAYFIELD_W - cw) / 2) - 3, y - 17, cw + 6, GLYPH_H + 6); drawText(cm, Math.floor((PLAYFIELD_W - cw) / 2), y - 14, '#ff9a1e'); }
   if (painterMode) { const cm = 'HAPPY ACCIDENTS', cw = textWidth(cm); ctx.fillStyle = COLOR.black; ctx.fillRect(Math.floor((PLAYFIELD_W - cw) / 2) - 3, y - 17, cw + 6, GLYPH_H + 6); drawText(cm, Math.floor((PLAYFIELD_W - cw) / 2), y - 14, TREE_COLORS[(roundStateTimer >> 3) % TREE_COLORS.length]); }
   if (colvin) { const cm = 'COLVIN MODE', cw = textWidth(cm); ctx.fillStyle = COLOR.black; ctx.fillRect(Math.floor((PLAYFIELD_W - cw) / 2) - 3, y - 17, cw + 6, GLYPH_H + 6); drawText(cm, Math.floor((PLAYFIELD_W - cw) / 2), y - 14, (roundStateTimer >> 3) & 1 ? '#ff2a2a' : COLOR.white); }
+  if (!gunfighter && roundNumber <= 1 && curLook[0] && curLook[1]) {      // who is who, once per match
+    for (let s = 0; s < 2; s++) { const nm = lookName(curLook[s]); ctx.fillStyle = COLOR.black; ctx.fillRect(Math.floor((PLAYFIELD_W - textWidth(nm)) / 2) - 2, PLAYFIELD_H - 27 + s * 11, textWidth(nm) + 4, GLYPH_H + 3); drawText(nm, Math.floor((PLAYFIELD_W - textWidth(nm)) / 2), PLAYFIELD_H - 26 + s * 11, PLAYER_BODY[s]); }
+  }
 }
 
 function drawPopups() {
@@ -4118,6 +4449,7 @@ function drawReplay() {
   drawCenter('1 YES   2 NO', 182, COLOR.cyan);
   if (arcadeUnlocked || gunfighterUnlocked) drawCenter((arcadeUnlocked ? '3 ARCADE' : '') + (arcadeUnlocked && gunfighterUnlocked ? '  ' : '') + (gunfighterUnlocked ? '4 GUNFIGHTER' : ''), 194, '#ffd23f');
   if (reelAvailable()) drawCenter(reel.clips.length && reel.dclips.length ? 'K KILL & DEATH REELS' : (reel.clips.length ? 'K KILL REEL' : 'K DEATH REEL'), 207, '#ff7a3d');
+  if (newLooks.length && !justUnlocked) drawCenter('NEW LOOK: ' + newLooks[newLooks.length - 1], 141, TREE_COLORS[Math.floor(hs.t / 6) % TREE_COLORS.length]);
   if (justUnlocked) {
     const c = TREE_COLORS[Math.floor(hs.t / 6) % TREE_COLORS.length];
     drawCenter('10-0! ARCADE UNLOCKED', 141, c);
@@ -4835,6 +5167,7 @@ function update() {
   else if (screen === SCREEN_HISCORE) updateHiscore();
   else if (screen === SCREEN_SELECT) updateSelect();
   else if (screen === SCREEN_CONTROLS) updateControls();
+  else if (screen === SCREEN_LOOKS) updateLooks();
   else if (screen === SCREEN_PLAY) { updatePlay(); if (!demo) recordStep(); }
   else if (screen === SCREEN_REEL) updateReel();
   // Reset to the SELECT GAME screen, like the console powering up
@@ -4849,6 +5182,7 @@ function draw() {
   else if (screen === SCREEN_HISCORE) drawHiscore();
   else if (screen === SCREEN_SELECT) drawSelect();
   else if (screen === SCREEN_CONTROLS) drawControls();
+  else if (screen === SCREEN_LOOKS) drawLooks();
   else if (screen === SCREEN_PLAY) drawPlay();
   else if (screen === SCREEN_REEL) drawReel();
   if (bootOpenT > 0 && (screen === SCREEN_SELECT || screen === SCREEN_TITLE)) {      // CRT opens back out after power-on
@@ -4893,6 +5227,7 @@ function boot() {
   loadHiScore();     // Stage 6
   loadTable();       // arcade registry
   try { arcadeUnlocked = localStorage.getItem(UNLOCK_KEY) === '1'; } catch (e) { arcadeUnlocked = false; }
+  loadLooks();
   try { gunfighterUnlocked = localStorage.getItem(GF_KEY) === '1' || location.hash === '#gunfighter'; } catch (e) { gunfighterUnlocked = false; }
   loadMute();        // Stage 7
   window.addEventListener('keydown', function (e) {

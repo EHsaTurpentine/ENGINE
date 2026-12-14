@@ -475,7 +475,7 @@ const ART_ATLAS = {
        (the bullet spawn height). */
     /* ---- GUNFIGHTER cowboys: decoded straight from the Gunfighter (Europe) ROM, 16 bytes per pose at 0x538, stored bottom row first.
        One colour per player, as the console drew them.
-       The ROM's fire and hit poses face LEFT (they are the right-hand player's), so those two are stored mirrored here (and 8 = fire, 9 = hit) to face right like every other sprite. ---- */
+       The ROM's fire and hit poses face LEFT (they are the right-hand player's), so those two are stored mirrored here to face right like every other sprite. Checked against the real ROM running in an emulator: frame 9 (arm straight out) is the held FIRE pose, frame 8 (arm lowered, leaning back) is the draw/raise frame and is used here for the hit. The ROM has no separate hit pose. ---- */
     gf_stand: [
       '...BB...',
       '.BBBBBB.',
@@ -531,24 +531,6 @@ const ART_ATLAS = {
       'BB...B..',
     ],
     gf_fire: [
-      '..BB....',
-      '.BBBBB..',
-      '..BB....',
-      '..B.....',
-      '..BB....',
-      '..BBB...',
-      '..BBBBB.',
-      '.BBB..BB',
-      '.BBB....',
-      '.BBB....',
-      '..BB....',
-      '..BB....',
-      '.B..B...',
-      '.B..B...',
-      '.B..BB..',
-      '.BB.....',
-    ],
-    gf_hit: [
       '.BB.....',
       'BBBBB...',
       '.BB.....',
@@ -565,6 +547,24 @@ const ART_ATLAS = {
       '.B..B...',
       '.B..B...',
       '.BB.BB..',
+    ],
+    gf_hit: [
+      '..BB....',
+      '.BBBBB..',
+      '..BB....',
+      '..B.....',
+      '..BB....',
+      '..BBB...',
+      '..BBBBB.',
+      '.BBB..BB',
+      '.BBB....',
+      '.BBB....',
+      '..BB....',
+      '..BB....',
+      '.B..B...',
+      '.B..B...',
+      '.B..BB..',
+      '.BB.....',
     ],
     figure_stand: [
       '..BBBB..',

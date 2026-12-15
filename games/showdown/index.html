@@ -855,8 +855,8 @@ function mkPreset(name, head, body, legs, acc, skin, need) {
   return { n: name, look: { h: f(LOOK_HEADS, head), b: f(LOOK_BODIES, body), l: f(LOOK_LEGS, legs), a: f(LOOK_ACCS, acc), s: skin, name: name }, need: need || null };
 }
 const LOOK_PRESETS = [
-  { n: 'RANDOM', look: null, need: null },
-  { n: 'OG COWBOY', look: { og: true, s: 0, name: 'OG COWBOY' }, need: null },
+  { n: 'RANDOM', look: null, need: { w: 3 } },
+  { n: 'OG COWBOY', look: { og: true, s: 0, name: 'OG COWBOY' }, need: null, free: true },
   mkPreset('COWBOY', 'COWBOY', 'STANDARD', 'TROUSERS', '', 0),
   mkPreset('OUTLAW', 'OUTLAW', 'PONCHO', 'BOOTS', '', 3),
   mkPreset('SHERIFF', 'SHERIFF', 'VEST', 'BOOTS', 'MEDALS', 1),
@@ -884,13 +884,38 @@ const LOOK_PRESETS = [
   mkPreset('DETECTIVE', 'DETECTIVE', 'TUXEDO', 'DARK', 'SHADES', 7, { st: 4 }),
 ];
 const LOOKS_KEY = 'showdown2026.looks';
-const lookStats = { w: 0, sh: 0, st: 0, p: [0, 0] };       // p = chosen preset index per side (0 = RANDOM)
+const OG_IDX = 1;
+const lookStats = { w: 0, sh: 0, st: 0, p: [OG_IDX, OG_IDX], own: [] };   // p = chosen preset index per side (OG COWBOY by default); own = names unlocked by beating an opponent who wore them
 const curLook = [null, null];
 let newLooks = [];                                           // names unlocked by the match that just ended
-function loadLooks() { try { const o = JSON.parse(localStorage.getItem(LOOKS_KEY) || '{}'); ['w', 'sh', 'st'].forEach(function (k) { lookStats[k] = o[k] | 0; }); if (o.p && o.p.length === 2) lookStats.p = [o.p[0] | 0, o.p[1] | 0]; } catch (e) { /* blocked or corrupt */ } }
+function loadLooks() { try { const o = JSON.parse(localStorage.getItem(LOOKS_KEY) || '{}'); ['w', 'sh', 'st'].forEach(function (k) { lookStats[k] = o[k] | 0; }); if (o.p && o.p.length === 2) lookStats.p = [o.p[0] | 0, o.p[1] | 0]; if (Array.isArray(o.own)) lookStats.own = o.own.filter(function (n) { return typeof n === 'string'; }); } catch (e) { /* blocked or corrupt */ } }
 function saveLooks() { try { localStorage.setItem(LOOKS_KEY, JSON.stringify(lookStats)); } catch (e) { /* blocked */ } }
-function presetOpen(p) { if (!p.need) return true; for (const k in p.need) if (lookStats[k] < p.need[k]) return false; return true; }
-function presetNeedText(p) { if (!p.need) return ''; if (p.need.w) return 'WIN ' + p.need.w + ' MATCH' + (p.need.w > 1 ? 'ES' : ''); if (p.need.sh) return p.need.sh + ' SHUTOUT' + (p.need.sh > 1 ? 'S' : '') + ' (10-0)'; return 'CLEAR ARCADE STAGE ' + p.need.st; }
+function presetOpen(p) {
+  if (p.free || lookStats.own.indexOf(p.n) >= 0) return true;
+  if (!p.need) return false;                                   // named looks with no stat route open only by beating one
+  for (const k in p.need) if (lookStats[k] < p.need[k]) return false;
+  return true;
+}
+// Beating an opponent who wore a named look unlocks it for you.
+function unlockBeaten() {
+  const l = curLook[1];
+  if (demo || gunfighter || !l || l.og || !l.name) return;
+  const idx = LOOK_PRESETS.findIndex(function (pr) { return pr.n === l.name; });
+  if (idx < 1 || presetOpen(LOOK_PRESETS[idx])) return;
+  lookStats.own.push(l.name); if (newLooks.indexOf(l.name) < 0) newLooks.push(l.name); saveLooks();
+}
+// The computer's look: half the time a named look (favouring ones you have not got yet), otherwise a part-built one.
+function opponentLook() {
+  const locked = [];
+  LOOK_PRESETS.forEach(function (pr, i) { if (i > OG_IDX && pr.look && !presetOpen(pr)) locked.push(pr); });
+  const named = LOOK_PRESETS.filter(function (pr, i) { return i > OG_IDX && pr.look; });
+  if (Math.random() < 0.6) {
+    if (locked.length && Math.random() < 0.75) return locked[Math.floor(Math.random() * locked.length)].look;
+    return named[Math.floor(Math.random() * named.length)].look;
+  }
+  return randomLook();
+}
+function presetNeedText(p) { if (!p.need) return 'BEAT IT IN A MATCH';  if (p.need.w) return 'WIN ' + p.need.w + ' MATCH' + (p.need.w > 1 ? 'ES' : ''); if (p.need.sh) return p.need.sh + ' SHUTOUT' + (p.need.sh > 1 ? 'S' : '') + ' (10-0)'; return 'CLEAR ARCADE STAGE ' + p.need.st; }
 function bumpLookStat(key) {
   const wasOpen = LOOK_PRESETS.map(presetOpen);
   lookStats[key] += 1;
@@ -900,12 +925,15 @@ function bumpLookStat(key) {
 function rollLooks() {
   if (gunfighter) { buildLookSprites(0, null); buildLookSprites(1, null); curLook[0] = curLook[1] = null; return; }
   for (let i = 0; i < 2; i++) {
-    const p = LOOK_PRESETS[lookStats.p[i]] || LOOK_PRESETS[0];
-    curLook[i] = (p.look && presetOpen(p) && !demo) ? p.look : randomLook();
+    const p = LOOK_PRESETS[lookStats.p[i]] || LOOK_PRESETS[OG_IDX];
+    if (demo) curLook[i] = randomLook();
+    else if (i === 1 && mode === 1) curLook[i] = opponentLook();           // vs the computer: a different look each match
+    else if (!presetOpen(p)) curLook[i] = LOOK_PRESETS[OG_IDX].look;      // locked choice falls back to OG COWBOY
+    else curLook[i] = p.look || randomLook();
     buildLookSprites(i, curLook[i]);
   }
 }
-// ---- LOOKS screen ----
+// ---- DUDS screen (was LOOKS) ----
 const lk = { side: 0, t: 0, pv: [null, null], pvT: 0, view: [0, 0], nU: true, nD: true, nL: true, nR: true };
 function openLooks() {
   screen = SCREEN_LOOKS; lk.side = 0; lk.t = 0; lk.pvT = 0; lk.view = [lookStats.p[0], lookStats.p[1]]; lk.pv = [randomLook(), randomLook()];
@@ -941,12 +969,12 @@ function lookCanvas(look, pi, dim) {
 }
 function drawLooks() {
   fillBlack();
-  drawCenter('LOOKS', 8, '#ffd23f');
+  drawCenter('DUDS', 8, '#ffd23f');
   for (let s = 0; s < 2; s++) {
     const y0 = 26 + s * 92, sel = lk.side === s, idx = lk.view[s], pr = LOOK_PRESETS[idx], open = presetOpen(pr);
     const col = PLAYER_BODY[s];
     if (sel) { ctx.fillStyle = '#3a2f1a'; ctx.fillRect(6, y0 - 3, PLAYFIELD_W - 12, 86); }
-    drawCenter((s === 0 ? 'P1 RED' : (mode === 1 ? 'P2 BLUE (COMPUTER)' : 'P2 BLUE')), y0, col);
+    drawCenter((s === 0 ? 'P1 RED' : 'P2 BLUE  2P ONLY'), y0, col);
     const look = pr.look || lk.pv[s];
     ctx.imageSmoothingEnabled = false;
     const cv = lookCanvas(look, s, !open);
@@ -956,7 +984,7 @@ function drawLooks() {
     if (!open) drawCenter(presetNeedText(pr), y0 + 75, '#ff7a3d');
     else if (idx === 0) drawCenter(lookName(look), y0 + 75, '#8a7a5a');
   }
-  drawCenter('UP/DOWN SIDE  L/R LOOK', TOTAL_H - 20, '#8a7a5a');
+  drawCenter('BEAT FOES TO UNLOCK DUDS', TOTAL_H - 20, '#8a7a5a');
   drawCenter('ENTER DONE', TOTAL_H - 10, COLOR.cyan);
 }
 
@@ -1923,7 +1951,7 @@ function touchButtons() {
     B.push({ l: '1 PLAYER', f: tuiKey('Digit1'), c: 'go' });
     if (arcadeUnlocked) B.push({ l: 'ARCADE', f: tuiKey('Digit3') });
     if (gunfighterUnlocked) B.push({ l: 'GUNFIGHTER', f: tuiKey('Digit4') });
-    B.push({ l: 'LOOKS', f: tuiKey('KeyL'), c: 'small' });
+    B.push({ l: 'DUDS', f: tuiKey('KeyL'), c: 'small' });
     if (arcadeEmbedded()) B.push({ l: 'EXIT', f: tuiKey('Escape'), c: 'small' });
   } else if (screen === SCREEN_LOOKS) {
     arrows();
@@ -2601,7 +2629,7 @@ function stageClear() {
   addPoints(0, bonus);
   stageBonus = bonus;
   stage += 1;
-  if (!demo) { newLooks = []; bumpLookStat('st'); }
+  if (!demo) { newLooks = []; unlockBeaten(); bumpLookStat('st'); }
   if (stage >= 4 && !demo && !gunfighterUnlocked) {            // clearing stage 3 unlocks GUNFIGHTER
     gunfighterUnlocked = true; gfJustUnlocked = true;
     try { localStorage.setItem(GF_KEY, '1'); } catch (e) { /* blocked */ }
@@ -2892,6 +2920,7 @@ function afterRoundClassic() {
     winningIndex = scores[0] > scores[1] ? 0 : 1;
     if (!demo && !gunfighter) {                                  // LOOKS progress: matches won and shutouts
       newLooks = [];
+      if (mode === 1 && winningIndex === 0) unlockBeaten();
       bumpLookStat('w');
       if (scores[0] === 10 && scores[1] === 0 || scores[1] === 10 && scores[0] === 0) bumpLookStat('sh');
     }
@@ -4004,7 +4033,7 @@ function drawSelect() {
     drawGlyphScaled(L.ch, tx + i * adv, ty, L.col, sc);
     drawGlyphScaled(L.ch, tx + i * adv + 1, ty, L.col, sc);
   }
-  if (select.phase === SELECT_IDLE) { drawCenter(touch.enabled ? 'TAP TO PLAY' : 'PRESS 1 TO PLAY', TOTAL_H - 22, '#8a7a5a'); drawCenter('L  LOOKS', TOTAL_H - 11, '#5a4e38'); }
+  if (select.phase === SELECT_IDLE) { drawCenter(touch.enabled ? 'TAP TO PLAY' : 'PRESS 1 TO PLAY', TOTAL_H - 22, '#8a7a5a'); drawCenter('L  DUDS', TOTAL_H - 11, '#5a4e38'); }
   // The chosen number appears once a game has been picked, as on the original
   if (select.phase === SELECT_CHOOSE) {
     const ch = select.shown || String(select.choice);
@@ -4450,7 +4479,7 @@ function drawReplay() {
   drawCenter('1 YES   2 NO', 182, COLOR.cyan);
   if (arcadeUnlocked || gunfighterUnlocked) drawCenter((arcadeUnlocked ? '3 ARCADE' : '') + (arcadeUnlocked && gunfighterUnlocked ? '  ' : '') + (gunfighterUnlocked ? '4 GUNFIGHTER' : ''), 194, '#ffd23f');
   if (reelAvailable()) drawCenter(reel.clips.length && reel.dclips.length ? 'K KILL & DEATH REELS' : (reel.clips.length ? 'K KILL REEL' : 'K DEATH REEL'), 207, '#ff7a3d');
-  if (newLooks.length && !justUnlocked) drawCenter('NEW LOOK: ' + newLooks[newLooks.length - 1], 141, TREE_COLORS[Math.floor(hs.t / 6) % TREE_COLORS.length]);
+  if (newLooks.length && !justUnlocked) drawCenter('NEW DUDS: ' + newLooks[newLooks.length - 1], 141, TREE_COLORS[Math.floor(hs.t / 6) % TREE_COLORS.length]);
   if (justUnlocked) {
     const c = TREE_COLORS[Math.floor(hs.t / 6) % TREE_COLORS.length];
     drawCenter('10-0! ARCADE UNLOCKED', 141, c);

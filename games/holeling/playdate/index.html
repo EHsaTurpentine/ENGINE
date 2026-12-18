@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOLELING! for Playdate — ENGINE²</title>
+<meta name="description" content="Playdate port of ENGINE² HOLELING!, an homage to Odyssey² COMPUTER GOLF! Swing with the crank.">
+<style>
+:root{--plate:#42a4e8;--plate-in:#0a1420;--plate-fill:#3ea6ea;--ink:#060c14;--ink2:#165078;--sans:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#f6f2e8}
+body{font-family:var(--sans);display:flex;flex-direction:column;align-items:center;padding:6vh 1rem 4rem;line-height:1.5}
+.back{position:fixed;top:16px;left:16px;font:11px ui-monospace,monospace;letter-spacing:.06em;text-decoration:none;color:#55585c;opacity:.75}
+.back:hover{opacity:1;color:#9C90D9}
+.wrap{width:min(720px,94vw)}
+.art{border:4px solid var(--plate);border-radius:3px;overflow:hidden;background:#000;aspect-ratio:450/369}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.plate{margin-top:8px;border-radius:13px;background:var(--plate);padding:5px}
+.plate>div{border-radius:10px;background:var(--plate-in);padding:2.5px}
+.plate>div>div{border-radius:8px;background:var(--plate-fill);padding:.8em 1em .9em;text-align:center;color:var(--ink)}
+.title{font:700 clamp(22px,3vw,30px)/1.1 var(--sans);margin:0}
+.tag{margin:.35em 0 0;font-size:14px}
+.btns{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:.9em}
+.btn{display:inline-block;border-radius:999px;padding:.45em 1.1em;font:700 12px/1 var(--sans);letter-spacing:.06em;text-decoration:none;color:var(--ink);background:rgba(6,40,80,.22)}
+.btn:hover{background:var(--ink);color:#f6f2e8}
+.btn.off{opacity:.55;pointer-events:none}
+h2{font:700 15px/1 var(--sans);letter-spacing:.12em;color:var(--plate);margin:2.2rem 0 .6rem}
+p,li{font-size:15px;color:#e6e1d4}
+ul{padding-left:1.2em;margin:.3em 0}
+.note{font-size:13px;color:#9a968a}
+code{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#cfe6ff}
+</style>
+</head>
+<body>
+<a class="back" href="../">&#8592; HOLELING!</a>
+<div class="wrap">
+  <div class="art"><img src="../../hub/art_holeling.jpg" alt=""></div>
+  <div class="plate"><div><div>
+    <p class="title">HOLELING! for Playdate</p>
+    <p class="tag">You get what you get, but you get to throw a fit!</p>
+    <div class="btns">
+      <a class="btn" href="HOLELING_Playdate_source.zip" download>DOWNLOAD SOURCE (.ZIP)</a>
+      <span class="btn off">HOLELING.PDX &mdash; AFTER FIRST SIMULATOR TEST</span>
+    </div>
+  </div></div></div>
+
+  <h2>SWING WITH THE CRANK</h2>
+  <ul>
+    <li><b>D-pad</b> walks the golfer to the ball. The aim comes from where you stand, just like the console original.</li>
+    <li><b>Crank counter-clockwise</b> winds the backswing; farther back means a longer shot.</li>
+    <li><b>Crank clockwise</b> back through zero to strike. Wind a full circle and the club lets go on its own, at a random distance.</li>
+    <li><b>B</b> cancels a swing. With the crank docked, hold <b>A</b> to wind and release to strike.</li>
+  </ul>
+
+  <h2>WHAT'S IN IT</h2>
+  <ul>
+    <li>1&ndash;4 players on one Playdate, nine holes, strokes against par, best scores saved per course.</li>
+    <li>The classic nine plus eleven courses inspired by Twin Falls Municipal, Jerome, Clear Lake, Canyon Springs, Blue Lakes and Elk Valley. Water costs a stroke, trees and lava rock throw a fit, and Jerome has sheep.</li>
+    <li>The console's own SELECT GAME bleep, and square-wave sounds rendered from the original sound registers.</li>
+  </ul>
+  <p class="note">Layouts are inspired by the real courses, not their true routings. Elk Valley's hole yardages are estimated from its published totals.</p>
+
+  <h2>BUILD IT</h2>
+  <p>Unzip, install the <a href="https://play.date/dev/" style="color:#9C90D9">Playdate SDK</a>, and double-click <code>BUILD AND PLAY.bat</code> (Windows). It compiles <code>HOLELING.pdx</code> and opens the Simulator. Sideload the .pdx to a device from play.date's Sideload page.</p>
+  <p class="note">Beta: this port has been run through an automated test harness but not yet on the Simulator or a real Playdate, so expect rough edges.</p>
+
+  <h2>CREDITS</h2>
+  <p>Playdate port of ENGINE&sup2; HOLELING!, an homage to Odyssey&sup2; COMPUTER GOLF!</p>
+  <p class="note"><a href="HOLELING_Playdate_Design_Doc.md" style="color:#9C90D9">Design doc</a> &middot; <a href="holeling_courses.json" style="color:#9C90D9">course data</a></p>
+</div>
+</body>
+</html>

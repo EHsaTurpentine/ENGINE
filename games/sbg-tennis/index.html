@@ -120,6 +120,9 @@ let S={mode:'boot',bootT:0};
 const TC={back:'#000000',court:'#009918',line:'#ffffff',red:'#ff4052',blue:'#6aa1ff',yellow:'#deae5a',green:'#39f27b',cyan:'#31ffff',pink:'#ff99ff',white:'#ffffff',shade:'#00540d',dim:'#7a7a86'};
 const PC=[TC.red,TC.blue],NAME=['RED','BLUE'];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+// FRONTIER FIELD night tennis: the lights are on a timer. After LIGHT_AT ticks of live ball (60 a second) they cut out between points,
+// and somebody has to go punch the switch on the outside fence. Whoever punches it serves.
+const LIGHT_AT=1500,SW_L=16,SW_R=324;
 // console character numbers
 const CH={ball:49,standR:50,runR:51,runL:52,standL:53,tree:55,man:58,slash:46,dash:40,back:59,block:47};
 // ---------------- the courts: real ones from Twin Falls and Moscow, Idaho, in tournament order.
@@ -185,7 +188,7 @@ function newGame(n){S.mode='play';S.tour=n===4;S.game=n===2?'two':n===3?'wall':'
   if(S.court===undefined)S.court=HOME;
   if(S.tour){S.run=loadRun();S.court=S.run.stage}
   if(!S.tour||(S.run.stage===0&&S.run.tries===TRIES))reelReset();else reelPointStart();
-  S.need=S.tour?(S.court===COURTS.length-1?2:1):S.len;S.windNow=0;S.champ=false;
+  S.need=S.tour?(S.court===COURTS.length-1?2:1):S.len;S.windNow=0;S.champ=false;S.lightClock=0;S.lightDone=false;S.srvBack=null;S.dk=null;
   S.men=[newMan(0),newMan(1)];S.fx=[];S.msg=null;S.flash=0;S.flashCol=TC.white;S.cheer=0;S.ball=null;S.last=null;
   if(S.game==='wall'){S.balls=3;S.score=0;S.streak=0;S.newHi=false;S.target=newTarget();wallReady()}
   else{S.pts=[0,0];S.games=[0,0];S.server=S.tour?S.court%2:0;S.total=0;S.winner=null;pointReady()}}
@@ -334,7 +337,7 @@ function stepBall(){const b=S.ball;if(!b)return;
 function fault(why){S.faults++;if(S.faults>=2){S.faults=0;award(1-S.server,'DOUBLE FAULT');return}
   S.phase='dead';S.t=0;S.after='serve';msg(why==='NET'?'NET - FAULT':'FAULT',TC.yellow,55);play('out')}
 const CALL=['LOVE','15','30','40'];
-function award(w,why){if(S.phase!=='rally'&&S.phase!=='toss')return;S.faults=0;S.phase='dead';S.t=0;S.after='serve';S.cheer=70;S.last=w;S.total++;
+function award(w,why){if(S.phase!=='rally'&&S.phase!=='toss')return;S.faults=0;if(S.srvBack!=null){S.server=S.srvBack;S.srvBack=null}S.phase='dead';S.t=0;S.after='serve';S.cheer=70;S.last=w;S.total++;
   if(S.rally>=8)S.cheer=130;
   S.pts[w]++;
   const a=S.pts[w],o=S.pts[1-w];
@@ -382,8 +385,20 @@ function wallDrop(){const m=S.men[0];S.ball={x:m.x+14,y:m.y,z:24,vx:0,vy:0,vz:1.
 // ---------------- one step
 function stepFx(){if(S.flash)S.flash--;if(S.cheer)S.cheer--;if(S.msg&&--S.msg.t<=0)S.msg=null;
   for(let i=S.fx.length-1;i>=0;i--)if(++S.fx[i].t>(S.fx[i].k==='mark'?45:14))S.fx.splice(i,1)}
+function lightsDue(){return S.game!=='wall'&&courtNow().name==='FRONTIER FIELD'&&!S.lightDone&&!S.winner&&S.lightClock>=LIGHT_AT}
+function startDark(){S.lightDone=true;S.phase='dark';S.t=0;S.ball=null;S.dk={hit:false,p:0,t:0};S.fx=[];S.msg=null;stopVoice();play('out')
+  for(const m of S.men){m.sw=m.cool=m.dive=0;m.moving=false;m.fwas=true;m.cpu=null}}
+function updateDark(){const two=S.game==='two',d=S.dk,ins=[readSide(0),two?readSide(1):null];
+  if(!d.hit){
+    for(let p=0;p<(two?2:1);p++){const m=S.men[p],inp=ins[p],pr=inp.f&&!m.fwas;m.fwas=!!inp.f;
+      const vx=(inp.r?1:0)-(inp.l?1:0),vy=(inp.d?1:0)-(inp.u?1:0),n=vx&&vy?.75:1;m.moving=!!(vx||vy);if(m.moving)m.run++;
+      m.x+=vx*2.0*n;m.y+=vy*1.8*n;clampMan(m);
+      if(pr&&Math.abs(m.x-(p?SW_R:SW_L))<16&&Math.abs(m.y-MID)<34){d.hit=true;d.p=p;d.t=0;S.flash=5;S.flashCol=TC.yellow;play('point')}}}
+  else if(++d.t>100){S.srvBack=S.server;S.server=d.p;S.dk=null;S.msg=null;pointReady()}}
 function update(){S.f++;S.t++;stepFx();
   const wall=S.game==='wall';
+  if(S.phase==='dark'){updateDark();return}
+  if(S.phase==='rally'&&S.game!=='wall')S.lightClock++;
   if(S.phase==='over'){const f=readSide(0).f||(S.game==='two'&&readSide(1).f);if(!f)S.armed=true;
     if(S.t>60&&(typed.includes('K')||typed.includes('B')||edge('up'))&&reelAvailable()){reelPrev={up:true,fire:true};enterReel(typed.includes('B')?'oops':'top');return}
     if(S.t>90&&S.armed&&f||(S.t>30&&typed.includes('ENTER'))){if(S.tour)toCourt(4);else newGame(S.n)}return}
@@ -407,7 +422,7 @@ function update(){S.f++;S.t++;stepFx();
   else{stepBall()}
   if(S.phase==='dead'&&S.t>(S.after==='over'?110:80)){
     if(S.after==='over'){S.phase='over';S.t=0;S.armed=false;S.ball=null;play('game')}
-    else if(wall)wallReady();else pointReady()}
+    else if(wall)wallReady();else if(S.after==='serve'&&lightsDue())startDark();else pointReady()}
   reelRecord()}
 // ---------------- drawing
 function drawCrowd(){const bx=S.ball?S.ball.x:S.men?S.men[S.server||0].x:170,ci=S.court,f=S.f||0,wall=S.game==='wall';
@@ -490,8 +505,18 @@ function drawScene(){scenery();drawCrowd();drawCourt();
   drawBall();
   for(const e of S.fx){if(e.k==='spark'){const r=3+e.t;g.fillStyle=e.col;for(let k=0;k<6;k++){const a=k*1.047;g.fillRect(Math.round(e.x+Math.cos(a)*r),Math.round(e.y+Math.sin(a)*r),2,2)}}
     else if(e.k==='wall')R(WALLX-4,e.y-24,4,10,TC.white)}}
+function drawDark(){const d=S.dk||{hit:false,p:0,t:0},two=S.game==='two';
+  g.globalAlpha=d.hit?Math.max(.0,.86-d.t*.02):.86;R(0,0,340,250,'#000');g.globalAlpha=1;
+  for(const m of S.men)if(S.game!=='wall')drawMan(m);
+  for(let p=0;p<(two?2:1);p++){const x=p?SW_R:SW_L,on=d.hit&&d.p===p,blink=(S.f>>3)&1;
+    R(x-6,MID-10,12,20,'#000');R(x-5,MID-9,10,18,'#3a3a46');R(x-3,MID-7,6,14,'#15151d');R(x-2,on?MID-6:MID+0,4,6,on?TC.yellow:TC.red);
+    if(!d.hit&&blink){R(x-8,MID-14,16,2,TC.yellow);R(x-8,MID+12,16,2,TC.yellow)}
+    smallC('SWITCH',p?SW_R-24:SW_L+24,MID+18,d.hit?TC.dim:TC.yellow)}
+  const y=200;R(14,y-6,312,d.hit?34:22,'#000');
+  if(!d.hit){smallC('YO RAFSAN. GO PUNCH THE LIGHT SWITCH.',170,y,TC.yellow);smallC(two?'RED LEFT  BLUE RIGHT  A PUNCHES':'WALK TO THE FENCE  A PUNCHES',170,y+11,TC.dim)}
+  else{smallC('ITS GONNA BE YOUR SERVE.',170,y,TC.white);smallC(two?NAME[d.p]+' SERVES':'GOOD LUCK',170,y+12,PC[d.p])}}
 function drawPlay(){if(S.mode==='court')return drawPick();if(S.mode==='reel')return drawReel();R(0,0,340,250,TC.back);
-  drawScene();
+  drawScene();if(S.phase==='dark'){drawDark();return}
   if(S.flash&&S.flash%2){R(0,0,340,4,S.flashCol);R(0,246,340,4,S.flashCol);R(0,0,4,250,S.flashCol);R(336,0,4,250,S.flashCol)}
   courtTitle(4);
   drawScore();
@@ -568,7 +593,7 @@ function hiIris(k){if(k<=0)return;og.setTransform(3,0,0,3,0,0);const half=Math.r
 function hiJoyLine(){const tj=document.body.classList.contains('touch');ocen(joyId!==null?'JOYSTICK 1  ONE BUTTON':tj?'TOUCH JOYSTICK  ONE BUTTON':'NO JOYSTICK  USE KEYS',222.6,(joyId!==null||tj)?'#58e888':'#777',4.6,1)}
 function drawCover(){R(0,0,340,250,'#000');hiArt();
   ocen("SBG TENNIS!",196.1,'#060c14',12.5,1);
-  ocen("Love means nothing.",203.6,'#060c14',5.5,0);ocen("Hit it anyway!",210,'#060c14',5.5,0);
+  ocen("YO, RAFSAN! GO PUNCH THE LIGHT SWITCH!",203.6,'#060c14',4.7,1);ocen("IT'S GONNA BE YOUR SERVE!",210,'#060c14',4.7,1);
   if(Math.floor(S.coverT/30)%2===0){og.fillStyle='rgba(0,0,0,.72)';orr(104,150,112,14,5);og.fill();ocen('PRESS ANY KEY',160.2,'#f6f2e8',7.2,1)}
   if(window.SBSSeal)SBSSeal.cover(og,S.coverT,{id:'c',x:248,y:120,w:54,scale:3});
   if(S.coverT<14)hiIris(1-S.coverT/14)}

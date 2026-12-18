@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BALLING! for Playdate — ENGINE²</title>
+<meta name="description" content="Playdate port of ENGINE² BALLING!, an homage to Odyssey² BOWLING!, with the unlockable pool game QUEUING!. Aim and roll with the crank.">
+<style>
+:root{--plate:#f0541e;--plate-in:#0a1420;--plate-fill:#ee7a3a;--ink:#060c14;--ink2:#165078;--sans:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#f6f2e8}
+body{font-family:var(--sans);display:flex;flex-direction:column;align-items:center;padding:6vh 1rem 4rem;line-height:1.5}
+.back{position:fixed;top:16px;left:16px;font:11px ui-monospace,monospace;letter-spacing:.06em;text-decoration:none;color:#55585c;opacity:.75}
+.back:hover{opacity:1;color:#9C90D9}
+.wrap{width:min(720px,94vw)}
+.art{border:4px solid var(--plate);border-radius:3px;overflow:hidden;background:#000;aspect-ratio:450/369}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.plate{margin-top:8px;border-radius:13px;background:var(--plate);padding:5px}
+.plate>div{border-radius:10px;background:var(--plate-in);padding:2.5px}
+.plate>div>div{border-radius:8px;background:var(--plate-fill);padding:.8em 1em .9em;text-align:center;color:var(--ink)}
+.title{font:700 clamp(22px,3vw,30px)/1.1 var(--sans);margin:0}
+.tag{margin:.35em 0 0;font-size:14px}
+.btns{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:.9em}
+.btn{display:inline-block;border-radius:999px;padding:.45em 1.1em;font:700 12px/1 var(--sans);letter-spacing:.06em;text-decoration:none;color:var(--ink);background:rgba(6,12,20,.18)}
+.btn:hover{background:var(--ink);color:#f6f2e8}
+.btn.off{opacity:.55;pointer-events:none}
+h2{font:700 15px/1 var(--sans);letter-spacing:.12em;color:var(--plate);margin:2.2rem 0 .6rem}
+p,li{font-size:15px;color:#e6e1d4}
+ul{padding-left:1.2em;margin:.3em 0}
+.note{font-size:13px;color:#9a968a}
+code{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#ffe9b0}
+</style>
+</head>
+<body>
+<a class="back" href="../">&#8592; BALLING!</a>
+<div class="wrap">
+  <div class="art"><img src="../../hub/art_balling.jpg" alt=""></div>
+  <div class="plate"><div><div>
+    <p class="title">BALLING! for Playdate</p>
+    <p class="tag">Set ’em up + knock ’em down + if you lose you get The Cue!</p>
+    <div class="btns">
+      <a class="btn" href="BALLING_Playdate_source.zip" download>DOWNLOAD SOURCE (.ZIP)</a>
+      <span class="btn off">BALLING.PDX &mdash; AFTER FIRST SIMULATOR TEST</span>
+    </div>
+  </div></div></div>
+  <h2>ROLL WITH THE CRANK</h2>
+  <ul>
+    <li><b>Crank or left/right</b> picks the lane position and aims; hold <b>A</b> to roll.</li>
+    <li>Steer the ball after release with <b>left/right</b> for English; carry it in just off center for the pocket.</li>
+    <li>Menus: crank or D-pad to pick, <b>A</b> to go, <b>B</b> to go back. System menu has SELECT GAME.</li>
+  </ul>
+  <h2>WHAT'S IN IT</h2>
+  <ul>
+    <li>League Night and Tournament Play, ten frames, with the console's own sounds.</li>
+    <li>Lose and you unlock <b>QUEUING!</b>, the pool game, from the same menu.</li>
+    <li>The shared ENGINE&sup2; Playdate menu and title card.</li>
+  </ul>
+  <h2>BUILD IT</h2>
+  <p>Unzip, install the <a href="https://play.date/dev/" style="color:#9C90D9">Playdate SDK</a>, and double-click <code>BUILD AND PLAY.bat</code> (Windows). It compiles the .pdx and opens the Simulator; to sideload, drag the .pdx onto your Playdate in Data Disk mode.</p>
+  <p class="note">Beta: this port has been run through an automated test harness but not yet on the Simulator or a real Playdate, so expect rough edges.</p>
+
+  <h2>CREDITS</h2>
+  <p>Playdate port of ENGINE&sup2; BALLING!, an homage to Odyssey&sup2; BOWLING!</p>
+</div>
+</body>
+</html>

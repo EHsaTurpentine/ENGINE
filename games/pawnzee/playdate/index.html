@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PAWNZEE! for Playdate — ENGINE²</title>
+<meta name="description" content="Playdate port of ENGINE² PAWNZEE!, a five-dice, thirteen-box game from the console that never had one. Roll with the crank.">
+<style>
+:root{--plate:#24d6ff;--plate-in:#0a1420;--plate-fill:#5fe3ff;--ink:#060c14;--ink2:#165078;--sans:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#f6f2e8}
+body{font-family:var(--sans);display:flex;flex-direction:column;align-items:center;padding:6vh 1rem 4rem;line-height:1.5}
+.back{position:fixed;top:16px;left:16px;font:11px ui-monospace,monospace;letter-spacing:.06em;text-decoration:none;color:#55585c;opacity:.75}
+.back:hover{opacity:1;color:#9C90D9}
+.wrap{width:min(720px,94vw)}
+.art{border:4px solid var(--plate);border-radius:3px;overflow:hidden;background:#000;aspect-ratio:450/369}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.plate{margin-top:8px;border-radius:13px;background:var(--plate);padding:5px}
+.plate>div{border-radius:10px;background:var(--plate-in);padding:2.5px}
+.plate>div>div{border-radius:8px;background:var(--plate-fill);padding:.8em 1em .9em;text-align:center;color:var(--ink)}
+.title{font:700 clamp(22px,3vw,30px)/1.1 var(--sans);margin:0}
+.tag{margin:.35em 0 0;font-size:14px}
+.btns{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:.9em}
+.btn{display:inline-block;border-radius:999px;padding:.45em 1.1em;font:700 12px/1 var(--sans);letter-spacing:.06em;text-decoration:none;color:var(--ink);background:rgba(6,12,20,.18)}
+.btn:hover{background:var(--ink);color:#f6f2e8}
+.btn.off{opacity:.55;pointer-events:none}
+h2{font:700 15px/1 var(--sans);letter-spacing:.12em;color:var(--plate);margin:2.2rem 0 .6rem}
+p,li{font-size:15px;color:#e6e1d4}
+ul{padding-left:1.2em;margin:.3em 0}
+.note{font-size:13px;color:#9a968a}
+code{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#ffe9b0}
+</style>
+</head>
+<body>
+<a class="back" href="../">&#8592; PAWNZEE!</a>
+<div class="wrap">
+  <div class="art"><img src="../../hub/art_pawnzee.jpg" alt=""></div>
+  <div class="plate"><div><div>
+    <p class="title">PAWNZEE! for Playdate</p>
+    <p class="tag">Five dice, three rolls, thirteen chances, and nobody to blame but your wrist!</p>
+    <div class="btns">
+      <a class="btn" href="PAWNZEE_Playdate_source.zip" download>DOWNLOAD SOURCE (.ZIP)</a>
+      <a class="btn" href="PAWNZEE.pdx.zip" download>DOWNLOAD GAME (.PDX)</a>
+    </div>
+  </div></div></div>
+  <h2>ROLL WITH THE CRANK</h2>
+  <ul>
+    <li><b>Crank</b> a quarter turn, or press <b>UP</b> or <b>A</b>, to roll the dice.</li>
+    <li><b>Left/right</b> picks a die and <b>A</b> holds it. Three rolls a turn; <b>DOWN</b> (or <b>B</b>) takes you to the score card.</li>
+    <li>On the card, <b>up/down/left/right</b> pick a box and <b>A</b> writes it. <b>B</b> goes back to the dice.</li>
+  </ul>
+  <h2>WHITE AGAINST BLACK</h2>
+  <ul>
+    <li>The Playdate screen has no red or blue, so the players are <b>WHITE</b> (white dice, black pips) and <b>BLACK</b> (black dice, white outline and pips). A white or black die marks each score column.</li>
+    <li>Solo card, versus the computer, or two players taking turns on one Playdate. Best solo score is saved.</li>
+    <li>Thirteen boxes, the upper bonus, a second five-alike worth a bonus and the joker rule, same as the browser game. The Playdate computer opponent looks one roll ahead, so it plays a little looser than the browser one.</li>
+    <li>The shared ENGINE&sup2; Playdate menu and title card.</li>
+  </ul>
+  <h2>PLAY IT</h2>
+  <p>Unzip the download. Drag the <code>.pdx</code> folder onto the <a href="https://play.date/dev/" style="color:#9C90D9">Playdate Simulator</a>, or sideload it to a Playdate at <b>play.date/account/sideload</b>. Want to build it yourself? The source zip has a <code>BUILD AND PLAY.bat</code> (Windows, needs the Playdate SDK).</p>
+
+  <h2>CREDITS</h2>
+  <p>Playdate port of ENGINE&sup2; PAWNZEE!, a 1978-style dice game for the console that never had one.</p>
+</div>
+</body>
+</html>

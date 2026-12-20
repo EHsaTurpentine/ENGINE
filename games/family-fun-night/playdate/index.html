@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAMILY FUN NIGHT! for Playdate — ENGINE²</title>
+<meta name="description" content="Playdate port of ENGINE² FAMILY FUN NIGHT IN FELONIOUS FEATHERVILLE!: chess, checkers, Chinese checkers, Othello, backgammon, Go, a property-trading game and a whodunit in one box.">
+<style>
+:root{--plate:#24d6ff;--plate-in:#0a1420;--plate-fill:#5fe3ff;--ink:#060c14;--ink2:#165078;--sans:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#f6f2e8}
+body{font-family:var(--sans);display:flex;flex-direction:column;align-items:center;padding:6vh 1rem 4rem;line-height:1.5}
+.back{position:fixed;top:16px;left:16px;font:11px ui-monospace,monospace;letter-spacing:.06em;text-decoration:none;color:#55585c;opacity:.75}
+.back:hover{opacity:1;color:#9C90D9}
+.wrap{width:min(720px,94vw)}
+.art{border:4px solid var(--plate);border-radius:3px;overflow:hidden;background:#000;aspect-ratio:450/369}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.plate{margin-top:8px;border-radius:13px;background:var(--plate);padding:5px}
+.plate>div{border-radius:10px;background:var(--plate-in);padding:2.5px}
+.plate>div>div{border-radius:8px;background:var(--plate-fill);padding:.8em 1em .9em;text-align:center;color:var(--ink)}
+.title{font:700 clamp(22px,3vw,30px)/1.1 var(--sans);margin:0}
+.tag{margin:.35em 0 0;font-size:14px}
+.btns{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:.9em}
+.btn{display:inline-block;border-radius:999px;padding:.45em 1.1em;font:700 12px/1 var(--sans);letter-spacing:.06em;text-decoration:none;color:var(--ink);background:rgba(6,12,20,.18)}
+.btn:hover{background:var(--ink);color:#f6f2e8}
+.btn.off{opacity:.55;pointer-events:none}
+h2{font:700 15px/1 var(--sans);letter-spacing:.12em;color:var(--plate);margin:2.2rem 0 .6rem}
+p,li{font-size:15px;color:#e6e1d4}
+ul{padding-left:1.2em;margin:.3em 0}
+.note{font-size:13px;color:#9a968a}
+code{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#ffe9b0}
+</style>
+</head>
+<body>
+<a class="back" href="../">&#8592; FAMILY FUN NIGHT!</a>
+<div class="wrap">
+  <div class="art"><img src="../../hub/art_family_fun_night.jpg" alt=""></div>
+  <div class="plate"><div><div>
+    <p class="title">FAMILY FUN NIGHT! for Playdate</p>
+    <p class="tag">Eight games from the cabin near Junction Bar, in one box, with the crank for a cursor!</p>
+    <div class="btns">
+      <a class="btn" href="FAMILY_FUN_NIGHT_Playdate_source.zip" download>DOWNLOAD SOURCE (.ZIP)</a>
+    </div>
+  </div></div></div>
+  <h2>THE BOX</h2>
+  <ul>
+    <li>CHESS, CHECKERS, CHINESE CHECKERS, OTHELLO, BACKGAMMON, GO, BOOM TOWN TYCOON and WHO DUNNIT?, each against the computer (easy, medium, hard) or for two players on one Playdate. WHO DUNNIT? is you against two computer detectives.</li>
+    <li><b>D-pad or crank</b> moves the cursor, <b>A</b> picks up, puts down or confirms, <b>B</b> puts the piece back. In Go, press <b>B</b> twice to pass. System menu &gt; SELECT GAME returns to the game list.</li>
+    <li>Go on the Playdate uses a quick one-move computer player, and you mark dead stones yourself at the end. The browser edition's real-time SKIRMISH chess is not in this one.</li>
+    <li>The shared ENGINE&sup2; Playdate menu and title card.</li>
+  </ul>
+  <h2>PLAY IT</h2>
+  <p>This is the source, not a built game yet. Unzip it and double-click <code>BUILD AND PLAY.bat</code> (Windows, with the Playdate SDK installed): it builds <code>FAMILY_FUN_NIGHT.pdx</code> and opens the <a href="https://play.date/dev/" style="color:#9C90D9">Playdate Simulator</a>. Or compile the <code>source</code> folder with <code>pdc</code> yourself. Want the browser version? <a href="../" style="color:#9C90D9">It is right here</a>.</p>
+  <p class="note">Tested by playing every game through a stand-in for the Playdate runtime; not yet run in the real Simulator or on a device.</p>
+  <h2>CREDITS</h2>
+  <p>Playdate port of ENGINE&sup2; FAMILY FUN NIGHT IN FELONIOUS FEATHERVILLE!, with unbranded stand-ins for the property-trading and whodunit classics.</p>
+</div>
+</body>
+</html>

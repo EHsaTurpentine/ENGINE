@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ENGINES-80 · Multi-mode game cassettes</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+:root{--cream:#e9e2d0;--ink:#2b2a2e;--rust:#d9541e;--gold:#e0a526;--slate:#3f5f86;--case:#b9b2a0}
+*{box-sizing:border-box}
+body{margin:0;background:#cfc8b4;color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;justify-content:center;background:#08080a;border:3px solid var(--ink);border-radius:6px;padding:22px;box-shadow:6px 6px 0 rgba(0,0,0,.25)}
+header img{width:100%;max-width:420px;display:block}
+.tag{margin:6px 0 0;font:700 13px/1.3 "Courier New",monospace;letter-spacing:.18em;text-transform:uppercase}
+h2{font:900 15px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;margin:38px 0 14px}
+h2::after{content:"";display:block;height:4px;margin-top:8px;background:linear-gradient(var(--rust) 0 33%,var(--gold) 33% 66%,var(--slate) 66%)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px}
+.tape{display:block;text-decoration:none;color:inherit;background:var(--cream);border:3px solid var(--ink);border-radius:8px;padding:12px;box-shadow:5px 5px 0 rgba(0,0,0,.25);transition:transform .12s}
+.tape:hover,.tape:focus-visible{transform:translate(-2px,-2px);outline:3px solid var(--rust)}
+.label{border:2px solid var(--ink);background:#f7f2e4;padding:10px 12px}
+.label .n{font:700 11px "Courier New",monospace;letter-spacing:.2em;color:var(--slate)}
+.label .t{font:900 22px/1.1 "Helvetica Neue",Arial,sans-serif;font-style:italic;margin:4px 0 6px;text-transform:uppercase}
+.label .d{font-size:13px}
+.bars{height:15px;margin:10px 0;background:linear-gradient(var(--rust) 0 33%,var(--gold) 33% 66%,var(--slate) 66%)}
+.window{display:flex;justify-content:space-between;align-items:center;background:#2b2a2e;border-radius:4px;padding:10px 22px}
+.reel{width:34px;height:34px;border-radius:50%;border:5px solid #d8d1bd;background:radial-gradient(circle,#2b2a2e 0 28%,#d8d1bd 30% 38%,#2b2a2e 40%)}
+.go{font:700 12px "Courier New",monospace;letter-spacing:.2em;color:#d8d1bd}
+.blank{border-style:dashed;box-shadow:none;opacity:.7;cursor:default}.blank:hover{transform:none}
+.about p{max-width:70ch}
+footer{margin-top:44px;font-size:12px;opacity:.8;max-width:80ch}
+a{color:var(--slate)}
+</style></head><body><div class="wrap">
+<header><img src="assets/engines80-badge.svg" alt="ENGINES-80 multi-mode game cassettes"></header>
+
+<h2>Now loading</h2>
+<div class="shelf">
+  <a class="tape" href="daggorath/">
+    <div class="label"><div class="n">TAPE 001 · SIDES A / B / C</div><div class="t">Dungeons of Daggorath!</div>
+    <div class="d">The 1982 Color Computer classic on a working data-cassette recorder. Side A: the modern port. Side B: the real ROM in a Color Computer emulator. Side C: GO SWILL?, an original dorm adventure, Fall 1991.</div></div>
+    <div class="bars"></div><div class="window"><span class="reel"></span><span class="go">INSERT &amp; PLAY</span><span class="reel"></span></div>
+  </a>
+  <div class="tape blank" aria-hidden="true">
+    <div class="label"><div class="n">TAPE 002</div><div class="t">Blank</div><div class="d">Nothing recorded yet.</div></div>
+    <div class="bars"></div><div class="window"><span class="reel"></span><span class="go">· · ·</span><span class="reel"></span></div>
+  </div>
+</div>
+
+<h2>About</h2>
+<div class="about"><p>ENGINES-80 is the home for TRS-80 and Color Computer homages, the sister shelf to the Odyssey&sup2; cartridges at <a href="https://ehsaturpentine.github.io/ENGINE/">ENGINE</a>. Each tape plays in the browser on a data-cassette deck and, where a game has a real ROM, in an emulator so it can be checked against the original.</p></div>
+
+<footer>ENGINES-80 is an independent fan and archival project. It is not affiliated with, endorsed by or sponsored by Tandy Corporation, Radio Shack or their successors; TRS-80 and Color Computer are names of their products. The wordmark and styling are original. Dungeons of Daggorath credits are on the deck's credits page.</footer>
+</div></body></html>

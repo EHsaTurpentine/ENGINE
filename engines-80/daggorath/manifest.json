@@ -1,0 +1,12 @@
+{
+  "name": "Dungeons of Daggorath - Cassette Deck",
+  "short_name": "Daggorath Deck",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1a1410",
+  "theme_color": "#1a1410",
+  "icons": [
+    { "src": "port/assets/images/wizicon192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "port/assets/images/wizicon512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

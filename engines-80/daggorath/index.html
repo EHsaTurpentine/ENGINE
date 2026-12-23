@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dungeons of Daggorath - Cassette Deck | Stoney Bros Studios</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="port/assets/images/favicon.ico">
+<style>
+:root{
+  --wood1:#2b1b10; --wood2:#3b2515; --deck:#cfc6b0; --deck2:#b9ae94; --deck3:#8d8470;
+  --ink:#2a2418; --gold:#e8c35a; --red:#c8321f; --crt:#0b0d0a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  background:
+    repeating-linear-gradient(92deg,rgba(0,0,0,.10) 0 2px,rgba(255,255,255,.02) 2px 5px),
+    linear-gradient(180deg,var(--wood2),var(--wood1));
+  color:#eadfc8; font:15px/1.45 "Trebuchet MS",Verdana,sans-serif; padding:14px 10px 40px;
+}
+a{color:var(--gold)}
+.wrap{max-width:960px;margin:0 auto}
+header.top{display:flex;align-items:center;gap:14px;justify-content:space-between;margin-bottom:10px}
+header.top h1{margin:0;font:700 13px/1.2 "Courier New",monospace;letter-spacing:.18em;color:var(--gold);text-transform:uppercase}
+header.top h1 small{display:block;color:#b49a68;font-weight:400;letter-spacing:.12em}
+#stampWrap{flex:none;width:92px;text-decoration:none}
+#stampImg{display:none;width:92px;height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.stamp{ /* stand-in for the "APPROVED STONEY BROS STUDIOS" postage stamp: drop assets/stoney-stamp.png in to replace it */
+  width:92px;height:106px;padding:8px 6px;text-align:center;color:#3a2a08;box-sizing:border-box;
+  background:radial-gradient(circle at 50% 50%,#f1d57a,#d4a937);
+  border:5px dotted #e8c35a;outline:2px solid #d4a937;outline-offset:-6px;
+  font:700 11px/1.15 "Courier New",monospace;letter-spacing:.08em;
+  display:flex;flex-direction:column;justify-content:center;gap:4px;transform:rotate(3deg);
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));
+}
+.stamp b{font-size:13px;border:2px solid #3a2a08;padding:2px 0}
+.stamp i{font-style:normal;font-size:9px;opacity:.8}
+
+/* ---------- TV ---------- */
+.tv{background:linear-gradient(180deg,#4a3a2a,#2a1f15);border-radius:18px;padding:18px 18px 22px;box-shadow:0 10px 30px #000a, inset 0 2px 0 #7a6244}
+.bezel{background:#050505;border-radius:26px / 22px;padding:14px;box-shadow:inset 0 0 18px #000, 0 0 0 3px #1b1510}
+#screenBox{position:relative;width:100%;aspect-ratio:4/3;background:var(--crt);border-radius:22px / 18px;overflow:hidden}
+body.sideA #screenBox{aspect-ratio:auto;height:min(78vh,760px);min-height:520px;border-radius:8px}
+#screen{position:absolute;inset:0;width:100%;height:100%;display:none;image-rendering:pixelated;background:#000}
+#screen.smooth{image-rendering:auto}
+#portFrame{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#000}
+#idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#8ad48a;font:16px/1.4 "Courier New",monospace;
+  background:radial-gradient(ellipse at center,#0f1a0f,#050805 70%)}
+#idle .big{font-size:22px;letter-spacing:.2em;color:#b6f0b6}
+#idle .blink{animation:bl 1.1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.scan::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.glow::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  box-shadow:inset 0 0 90px rgba(0,0,0,.75);border-radius:inherit}
+.tv .label{display:flex;justify-content:space-between;margin-top:10px;font:11px "Courier New",monospace;letter-spacing:.2em;color:#a58f66}
+.warm{animation:warm .9s ease-out}
+@keyframes warm{0%{filter:brightness(0) saturate(0);transform:scaleY(.02)}40%{filter:brightness(3);transform:scaleY(.02)}100%{filter:none;transform:none}}
+
+/* ---------- DESK / RECORDER ---------- */
+.desk{margin-top:18px}
+.deskGrid{display:grid;grid-template-columns:minmax(0,600px) minmax(240px,1fr);gap:26px;align-items:start}
+@media(max-width:900px){.deskGrid{grid-template-columns:1fr}}
+.unitWrap{position:relative;max-width:600px;width:100%;margin:0 auto;perspective:1100px}
+.unit{
+  --pl:#efece4; --pl2:#dcd8cc; --pl3:#b9b4a6; position:relative;aspect-ratio:1/0.93;border-radius:22px 22px 18px 18px;padding:16px 18px 18px;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .28  0 0 0 0 .22  0 0 0 .09 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"),
+    linear-gradient(172deg,#fbfaf6 0%,var(--pl) 38%,var(--pl2) 100%);
+  box-shadow:0 22px 30px -8px #000c,0 2px 0 #fff inset,0 -5px 0 var(--pl3) inset,0 0 0 1px #8c877a,6px 0 0 -1px #c9c4b6 inset;
+  color:#2a2820;display:flex;flex-direction:column;gap:10px;
+}
+.unit::before,.unit::after{content:"";position:absolute;bottom:-10px;width:70px;height:10px;background:#2a2622;border-radius:0 0 8px 8px;z-index:-1}
+.unit::before{left:34px}.unit::after{right:34px}
+.screw{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#aaa 60%,#777);box-shadow:0 1px 1px #0006}
+.screw::after{content:"";position:absolute;left:1px;right:1px;top:4px;height:2px;background:#555;transform:rotate(35deg)}
+.s1{left:9px;top:9px}.s2{right:9px;top:9px}.s3{left:9px;bottom:12px}.s4{right:9px;bottom:12px}
+.ledge{display:grid;grid-template-columns:90px 1fr auto;gap:14px;align-items:center;padding:0 6px}
+.grille{height:34px;border-radius:6px;background:repeating-linear-gradient(90deg,#8d887b 0 3px,#d7d3c7 3px 8px);box-shadow:inset 0 2px 4px #0006;opacity:.9}
+.plate{text-align:center;font:700 13px/1.1 "Arial Narrow",Arial,sans-serif;letter-spacing:.32em;color:#4a463a;text-shadow:0 1px 0 #fff}
+.plate span{display:block;font-weight:400;font-size:9px;letter-spacing:.34em;margin-top:3px;color:#6b665a}
+.plate b{display:inline-block;border-bottom:2px solid #c0392b;padding-bottom:1px}
+.lamps{display:flex;align-items:center;gap:5px;font:700 8px Arial,sans-serif;letter-spacing:.12em;color:#6b665a}
+.lamp{width:11px;height:11px;border-radius:50%;background:#7a3a30;box-shadow:inset 0 1px 2px #000a,0 0 0 2px #cfcabd,0 0 0 3px #9a9588;display:inline-block}
+.lamp.on{background:#ff4a2a;box-shadow:0 0 9px #ff4a2a,inset 0 1px 2px #fff8,0 0 0 2px #cfcabd,0 0 0 3px #9a9588}
+.lamp.green{background:#2d5a34}
+.lamp.green.on{background:#5dff7a;box-shadow:0 0 9px #5dff7a,inset 0 1px 2px #fff8,0 0 0 2px #cfcabd,0 0 0 3px #9a9588}
+.well3d{position:relative;flex:1 1 auto;min-height:0}
+.deckWell{position:absolute;inset:0;border-radius:12px;background:linear-gradient(180deg,#26231f,#0f0e0c);box-shadow:inset 0 6px 14px #000,0 1px 0 #fff,0 0 0 3px #bdb8aa,0 0 0 4px #8c877a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:12px 74px 12px 14px}
+.cassette{position:relative;width:100%;max-width:500px;background:linear-gradient(180deg,#e9e1c9,#cfc5a8);border-radius:7px;padding:8px 10px 8px;box-shadow:0 6px 10px #000a,0 0 0 1px #6b624a;color:#222;cursor:pointer;transform-style:preserve-3d}
+.cassette.flip{animation:flipc .6s ease-in-out}
+@keyframes flipc{0%{transform:rotateY(0)}50%{transform:rotateY(90deg) scale(.94)}100%{transform:rotateY(0)}}
+.cassette::before,.cassette::after{content:"";position:absolute;bottom:5px;width:9px;height:9px;border-radius:50%;background:#2b261b;box-shadow:inset 0 1px 2px #000}
+.cassette::before{left:8px}.cassette::after{right:8px}
+.cassette .lbl{background:#111;color:var(--gold);border-radius:3px;padding:5px 8px;font:700 12px/1.25 "Courier New",monospace;letter-spacing:.08em;text-align:center;border:1px solid #6a5420}
+.cassette .lbl small{display:block;font-weight:400;font-size:10px;letter-spacing:.14em;color:#c9ac55}
+.cassette .lbl .sideTag{float:right;background:var(--gold);color:#111;border-radius:2px;padding:0 6px;margin-left:6px}
+.window{margin:7px 8px 3px;background:#17120c;border-radius:26px/20px;height:70px;display:flex;align-items:center;justify-content:space-around;position:relative;box-shadow:inset 0 0 8px #000}
+.window::after{content:"";position:absolute;left:24%;right:24%;top:50%;height:5px;margin-top:-2px;background:#5a3a1e;opacity:.85}
+.reel{width:60px;height:60px;position:relative;display:grid;place-items:center;z-index:1}
+.pack{position:absolute;border-radius:50%;background:radial-gradient(circle,#1b1007 0,#3a2614 70%,#4a3320 100%);box-shadow:inset 0 0 4px #000}
+.reel.l .pack{width:calc(58px - 28px*var(--pk,0));height:calc(58px - 28px*var(--pk,0))}
+.reel.r .pack{width:calc(30px + 28px*var(--pk,0));height:calc(30px + 28px*var(--pk,0))}
+.hub{position:relative;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#2a2a2a 0 5px,transparent 6px),conic-gradient(#eee 0 14%,#999 14% 17%,#eee 17% 31%,#999 31% 34%,#eee 34% 48%,#999 48% 51%,#eee 51% 65%,#999 65% 68%,#eee 68% 82%,#999 82% 85%,#eee 85% 99%,#999 99%)}
+.spin .hub{animation:spin .9s linear infinite}
+.spin .reel.r .hub{animation-duration:1.15s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cassette .foot{display:flex;justify-content:space-between;font:9px "Courier New",monospace;letter-spacing:.12em;color:#555;padding:0 14px}
+
+/* clear plastic lid */
+.lid{position:absolute;inset:-6px -6px -6px -6px;border-radius:14px;transform-origin:50% 0;transition:transform .55s cubic-bezier(.3,.7,.3,1);pointer-events:none;
+  background:
+    linear-gradient(115deg,rgba(255,255,255,.34) 0 8%,rgba(255,255,255,0) 8% 12%,rgba(255,255,255,.14) 12% 15%,rgba(255,255,255,0) 15% 62%,rgba(255,255,255,.10) 62% 64%,rgba(255,255,255,0) 63%),
+    linear-gradient(180deg,rgba(170,180,190,.12),rgba(120,130,140,.16));
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 0 0 5px rgba(120,125,130,.22),0 8px 12px -4px #0007;
+  backdrop-filter:blur(.4px) saturate(.9)}
+.lid::before{content:"";position:absolute;left:12%;right:12%;top:-6px;height:9px;border-radius:4px 4px 0 0;background:linear-gradient(#cfcabd,#a8a395);box-shadow:0 -1px 0 #fff8 inset}
+.lid::after{content:"";position:absolute;left:44%;right:44%;bottom:-3px;height:10px;border-radius:0 0 8px 8px;background:linear-gradient(#e0ddd2,#b6b1a3)}
+.lid.open{transform:rotateX(-104deg)}
+.mech{position:relative;width:78%;height:34px;display:flex;justify-content:space-between;align-items:flex-end}
+.mech i{display:block;position:relative}
+.capstan{width:12px;height:30px;border-radius:3px;background:linear-gradient(90deg,#666,#eee,#777);box-shadow:0 2px 3px #000}
+.head{width:62px;height:22px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#777,#333);box-shadow:inset 0 2px 0 #aaa,0 2px 3px #000}
+.head::after{content:"";position:absolute;left:24px;top:-5px;width:14px;height:8px;border-radius:2px;background:linear-gradient(#c9c9c9,#777)}
+.roller{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#999 0 5px,#111 6px 14px);box-shadow:0 2px 3px #000}
+.lidBtn{position:absolute;right:16px;bottom:-1px;z-index:3}
+.mid2{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:0 6px}
+.counterBox{display:flex;align-items:center;gap:8px}
+.counter{display:flex;gap:1px;background:#000;padding:4px 5px;border-radius:3px;box-shadow:inset 0 0 4px #444,0 0 0 2px #cfcabd,0 0 0 3px #9a9588}
+.counter span{display:block;width:17px;height:25px;background:linear-gradient(180deg,#2a2a2a,#000 48%,#1a1a1a 52%,#333);color:#f2f2f2;font:700 17px/25px "Courier New",monospace;text-align:center;border-radius:2px}
+.rst{width:20px;height:20px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#fff,#bbb 60%,#888);box-shadow:0 2px 0 #7b776b,0 0 0 2px #cfcabd;font:700 6px Arial;color:#555}
+.rst:active{transform:translateY(2px);box-shadow:0 0 0 #7b776b,0 0 0 2px #cfcabd}
+.lcd{background:#2b3a2a;color:#a9e7a0;border-radius:4px;padding:5px 9px;font:700 11px "Courier New",monospace;letter-spacing:.16em;box-shadow:inset 0 2px 5px #000b,0 0 0 2px #cfcabd,0 0 0 3px #9a9588;text-align:center;text-shadow:0 0 4px #66ff66aa}
+.knob{width:34px;height:34px;border-radius:50%;background:conic-gradient(#ddd,#999,#eee,#999,#ddd);box-shadow:0 3px 4px #0007,0 0 0 3px #cfcabd,0 0 0 4px #9a9588;position:relative}
+.knob::after{content:"";position:absolute;left:50%;top:3px;width:3px;height:10px;margin-left:-1px;background:#c0392b;border-radius:2px;transform:rotate(25deg);transform-origin:50% 14px}
+.knobLab{font:700 7px Arial;letter-spacing:.14em;color:#6b665a;text-align:center;margin-top:5px}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:2px 4px 4px;margin-top:2px;background:linear-gradient(#b8b3a5,#d0ccc0);border-radius:8px;box-shadow:inset 0 3px 6px #0005}
+.key{position:relative;height:66px;border:0;border-radius:4px 4px 2px 2px;cursor:pointer;margin-top:3px;
+  background:linear-gradient(180deg,#f7f5ef 0,#d9d5c8 55%,#bdb8aa 100%);color:#2f2c24;font:700 10px Arial,sans-serif;letter-spacing:.1em;
+  box-shadow:0 5px 0 #7b776b,0 7px 6px #0006,inset 0 1px 0 #fff;padding:6px 1px 0;transition:transform .05s,box-shadow .05s}
+.key .ic{display:block;font-size:19px;line-height:24px;margin-bottom:5px;color:#2f2c24}
+.key.rec .ic{color:#c0392b}
+.key:active,.key.down{transform:translateY(4px);box-shadow:0 1px 0 #7b776b,0 2px 3px #0006,inset 0 1px 0 #fff}
+.key.down{background:linear-gradient(180deg,#d6d2c5,#c3beb0)}
+.key:disabled{opacity:.5;cursor:not-allowed}
+.key:focus-visible,.sidePick:focus-visible,.btn:focus-visible,.rst:focus-visible{outline:3px solid #3a7bd5;outline-offset:2px}
+/* jacks on the right edge + cables */
+.jacks{position:absolute;right:-4px;top:26%;width:34px;display:flex;flex-direction:column;gap:22px;z-index:2}
+.jack{position:relative;width:30px;height:30px;border-radius:7px 0 0 7px;background:linear-gradient(90deg,#d8d4c8,#aaa597);box-shadow:inset 0 0 0 1px #8c877a,0 2px 3px #0005}
+.jack::before{content:"";position:absolute;left:7px;top:7px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#050505 0 3px,#bbb 4px 6px,#6a665a 7px);}
+.jack span{position:absolute;right:36px;top:9px;white-space:nowrap;font:700 8px Arial;letter-spacing:.12em;color:#6b665a;display:none}
+.jackLabels{position:absolute;right:38px;top:26%;display:flex;flex-direction:column;gap:22px;text-align:right;font:700 8px/30px Arial;letter-spacing:.12em;color:#5a564a;z-index:2;pointer-events:none}
+.jackLabels i{font-style:normal;height:30px;display:block;text-shadow:0 1px 0 #fff}
+.cables{position:absolute;right:-70px;top:24%;width:90px;height:300px;z-index:3;pointer-events:none;overflow:visible}
+.cables path{fill:none;stroke:#1d1b18;stroke-width:5;stroke-linecap:round}
+.cables path.pulse{stroke:#5dff7a;stroke-width:2;stroke-dasharray:3 14;opacity:0}
+.busy .cables path.pulse{opacity:.9;animation:march .6s linear infinite}
+@keyframes march{to{stroke-dashoffset:-34}}
+@media(max-width:900px){.cables{display:none}}
+/* J-card / tape case */
+.case{background:linear-gradient(180deg,#f3ecd6,#e6dcc0);color:#241d10;border-radius:4px;padding:14px 16px 16px;box-shadow:0 10px 18px #000a,inset 0 0 0 1px #b8aa82;position:relative}
+.case::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:repeating-linear-gradient(180deg,#d9cda9 0 8px,#cfc29b 8px 16px);border-radius:4px 0 0 4px;opacity:.7}
+.case>*{position:relative;margin-left:10px}
+.case h3{margin:0 0 6px;font:700 12px "Courier New",monospace;letter-spacing:.22em;border-bottom:2px solid #241d10;padding-bottom:3px}
+.sideBtns{display:grid;gap:8px}
+.sidePick{border:2px solid #5a5139;background:#f7f1de;border-radius:4px;padding:8px 10px;cursor:pointer;text-align:left;color:#241d10;font:inherit}
+.sidePick b{display:block;font:700 13px "Courier New",monospace;letter-spacing:.12em}
+.sidePick span{font-size:12.5px;line-height:1.3;display:block}
+.sidePick[aria-pressed=true]{background:#2a2418;color:var(--gold);border-color:#2a2418}
+.sidePick[aria-pressed=true] span{color:#e6d6a4}
+.sidePick:disabled{opacity:.55;cursor:not-allowed}
+.status{display:none}
+.case .hint{margin-top:10px;font-size:12.5px;color:#5a5139}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{border:2px solid #4a412c;background:#e7dfc7;box-shadow:0 2px 0 #7b6f52;color:var(--ink);border-radius:6px;padding:6px 11px;font:700 12px "Courier New",monospace;letter-spacing:.08em;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:#f3ecd3}
+.btn.dark{background:#2a2418;color:var(--gold);border-color:#2a2418}
+#opts{margin-top:12px;display:none;color:#2a2418;background:#e7dfc7;border:2px solid #4a412c;border-radius:8px;padding:10px 12px}
+#opts.open{display:block}
+#opts fieldset{border:0;margin:0 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+#opts label{font-size:13px}
+#opts select,#opts input[type=range]{font:inherit}
+.hint{font-size:12px;color:#5a5139;margin:6px 0 0}
+.foot2{margin-top:16px;font-size:12px;color:#b49a68;text-align:center}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:#111;color:var(--gold);border:1px solid #6a5420;border-radius:6px;padding:8px 14px;font:13px "Courier New",monospace;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw}
+#toast.show{opacity:1;transform:translateX(-50%)}
+
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;background:rgba(8,5,2,.82);display:none;align-items:flex-start;justify-content:center;padding:4vh 10px;z-index:40;overflow:auto}
+.ov.open{display:flex}
+.card{background:#efe7d0;color:#241d10;max-width:760px;width:100%;border-radius:6px;padding:22px 26px 26px;box-shadow:0 14px 40px #000c;position:relative;border-top:10px solid #2a2418}
+.card h2{margin:0 0 4px;font:700 20px "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase}
+.card h3{margin:22px 0 6px;font:700 13px "Courier New",monospace;letter-spacing:.2em;text-transform:uppercase;border-bottom:2px solid #241d10;padding-bottom:3px}
+.card p,.card li{font-size:14.5px;line-height:1.5}
+.card a{color:#7a4a00}
+.card .x{position:absolute;right:10px;top:8px}
+.card dl{margin:0}
+.card dt{font-weight:700;margin-top:8px}
+.card dd{margin:0 0 2px 0}
+.card .small{font-size:12.5px;color:#4d4330}
+.card table{border-collapse:collapse;width:100%;font-size:13.5px}
+.card td,.card th{border:1px solid #bba;padding:3px 7px;text-align:left;vertical-align:top}
+.card code{background:#e1d7b8;padding:0 4px;border-radius:3px}
+.card img.grant{width:100%;max-width:520px;border:1px solid #bba;background:#fff;display:block;margin:8px 0}
+#lib .item{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid #bba;border-radius:5px;padding:6px 8px;margin:6px 0;background:#f6f0de}
+.item b{font:700 15px "Courier New",monospace;letter-spacing:.14em}
+input.name{font:700 18px "Courier New",monospace;letter-spacing:.2em;text-transform:uppercase;width:11em;padding:4px 6px;border:2px solid #241d10;border-radius:4px;background:#fffdf4}
+.noscript{padding:20px;text-align:center}
+</style>
+</head>
+<body class="sideA">
+<noscript><div class="noscript">This cassette deck needs JavaScript.</div></noscript>
+<div class="wrap">
+  <header class="top">
+    <h1>Stoney Bros Studios presents<small>Dungeons of Daggorath &middot; data cassette edition</small></h1>
+    <a id="stampWrap" href="https://stoneybrosstudios.com" target="_blank" rel="noopener" aria-label="Stoney Bros Studios">
+      <img id="stampImg" alt="Approved: Stoney Bros Studios" src="assets/stoney-stamp.png">
+      <div class="stamp" id="stampFallback"><i>APPROVED</i><b>STONEY BROS</b><i>STUDIOS</i></div>
+    </a>
+  </header>
+
+  <section class="tv" aria-label="Television">
+    <div class="bezel">
+      <div id="screenBox">
+        <canvas id="screen" width="256" height="192" tabindex="0" aria-label="Dungeons of Daggorath game screen. Type your commands."></canvas>
+        <iframe id="portFrame" title="Dungeons of Daggorath (modern port)" allow="autoplay; fullscreen"></iframe>
+        <div id="idle">
+          <div class="big">INSERT TAPE</div>
+          <div>Choose a side, then press <b>PLAY</b> &#9654;</div>
+          <div class="blink">&#9608;</div>
+        </div>
+      </div>
+    </div>
+    <div class="label"><span>CHANNEL 3</span><span id="tvInfo">NO SIGNAL</span></div>
+  </section>
+
+  <section class="desk" aria-label="Data cassette recorder">
+    <div class="deskGrid">
+      <div class="unitWrap" id="unitWrap">
+        <div class="cables" aria-hidden="true">
+          <svg width="90" height="300" viewBox="0 0 90 300">
+            <path d="M0 22 C48 22 56 60 62 120 S70 230 40 292"/><path class="pulse" d="M0 22 C48 22 56 60 62 120 S70 230 40 292"/>
+            <path d="M0 74 C40 74 46 100 54 150 S58 240 30 296"/><path class="pulse" d="M0 74 C40 74 46 100 54 150 S58 240 30 296"/>
+            <path d="M0 126 C30 126 36 150 44 190 S46 250 22 298"/>
+          </svg>
+        </div>
+        <div class="unit" id="unit">
+          <i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>
+          <div class="ledge">
+            <div class="grille" aria-hidden="true"></div>
+            <div class="plate"><b>STONEY BROS</b><span>DATA CASSETTE RECORDER</span></div>
+            <div class="lamps"><span>REC</span><span class="lamp" id="lampRec"></span><span>PLAY</span><span class="lamp green" id="lampPlay"></span></div>
+          </div>
+          <div class="well3d">
+            <div class="deckWell">
+              <div class="cassette" id="cassette" title="Click to flip the tape (when stopped)">
+                <div class="lbl"><span class="sideTag" id="sideTag">A</span>DUNGEONS OF DAGGORATH<small id="lblSub">SIDE A &middot; MODERN PORT &middot; MODS &amp; OPTIONS</small></div>
+                <div class="window" id="reels"><div class="reel l"><div class="pack"></div><div class="hub"></div></div><div class="reel r"><div class="pack"></div><div class="hub"></div></div></div>
+                <div class="foot"><span>C-60</span><span>NORMAL BIAS</span><span>SAVE GAMES HERE</span></div>
+              </div>
+              <div class="mech" aria-hidden="true"><i class="capstan"></i><i class="head"></i><i class="roller"></i></div>
+            </div>
+            <div class="lid" id="lid" aria-hidden="true"></div>
+          </div>
+          <div class="mid2">
+            <div class="counterBox">
+              <div class="counter" id="counter" aria-label="Tape counter"><span>0</span><span>0</span><span>0</span></div>
+              <button class="rst" id="rst" title="Reset counter" aria-label="Reset counter">RST</button>
+            </div>
+            <div class="lcd" id="lcd"><span id="status">STOPPED</span></div>
+            <div><div class="knob" aria-hidden="true"></div><div class="knobLab">VOL</div></div>
+          </div>
+          <div class="keys" role="group" aria-label="Tape transport keys">
+            <button class="key rec" id="kRec" title="Record: save your game to the tape (Side B)"><span class="ic">&#9679;</span>REC</button>
+            <button class="key" id="kPlay" title="Play: start the game, or load a saved game"><span class="ic">&#9654;</span>PLAY</button>
+            <button class="key" id="kRew" title="Rewind (counter only)"><span class="ic">&#9664;&#9664;</span>REW</button>
+            <button class="key" id="kFf" title="Fast forward (counter only)"><span class="ic">&#9654;&#9654;</span>F.FWD</button>
+            <button class="key" id="kStop" title="Stop / eject: power the game down, or open and close the lid"><span class="ic">&#9632;</span>STOP/EJECT</button>
+            <button class="key" id="kPause" title="Pause"><span class="ic">&#10074;&#10074;</span>PAUSE</button>
+          </div>
+          <div class="jackLabels" aria-hidden="true"><i>LINE IN</i><i>LINE OUT</i><i>REMOTE</i></div>
+          <div class="jacks" aria-hidden="true"><div class="jack"></div><div class="jack"></div><div class="jack"></div></div>
+        </div>
+      </div>
+
+      <aside class="case" aria-label="Tape case insert">
+        <h3>FLIP THE TAPE</h3>
+        <div class="sideBtns">
+          <button class="sidePick" id="pickA" aria-pressed="true"><b>SIDE A</b><span>Modern port from daggorath.online. Graphics, volume and optional mods.</span></button>
+          <button class="sidePick" id="pickB" aria-pressed="false"><b>SIDE B</b><span>The original 8K Program Pak ROM, running in an emulated Color Computer. Real <b style="display:inline;font-size:inherit">ZSAVE / ZLOAD</b> to tape.</span></button>
+          <button class="sidePick" id="pickC" aria-pressed="false"><b>SIDE C &middot; GO SWILL?</b><span>A new, original dorm adventure. Fall 1991, Wallace Complex, University of Idaho. Find your meal card and get inside the cafeteria.</span></button>
+        </div>
+        <p class="hint" id="sideHint">Press PLAY to start.</p>
+      </aside>
+    </div>
+
+    <div class="row">
+      <button class="btn dark" id="bCredits">J-CARD &middot; CREDITS</button>
+      <button class="btn" id="bHow">HOW TO PLAY</button>
+      <button class="btn" id="bLib">TAPE LIBRARY</button>
+      <button class="btn" id="bOpts" aria-expanded="false">OPTIONS</button>
+      <a class="btn" href="https://archive.org/details/Dungeons_of_Daggorath_1983_Tandy" target="_blank" rel="noopener">MANUAL (ARCHIVE.ORG) &#8599;</a>
+      <a class="btn" href="https://stoneybrosstudios.com" target="_blank" rel="noopener">STONEYBROSSTUDIOS.COM &#8599;</a>
+    </div>
+
+    <div id="opts">
+      <fieldset>
+        <b>SIDE B DISPLAY</b>
+        <label>Colour <select id="oColor">
+          <option value="artifact">Artifact colour (orange / blue)</option>
+          <option value="green">Green phosphor</option>
+          <option value="amber">Amber</option>
+          <option value="white">Black &amp; white</option>
+        </select></label>
+        <label><input type="checkbox" id="oSwap"> Swap orange / blue</label>
+        <label><input type="checkbox" id="oSmooth"> Smooth pixels</label>
+        <label><input type="checkbox" id="oScan" checked> Scanlines</label>
+        <label><input type="checkbox" id="oGlow" checked> Tube shading</label>
+      </fieldset>
+      <fieldset>
+        <b>SOUND</b>
+        <label>Volume <input type="range" id="oVol" min="0" max="100" value="60"></label>
+        <label><input type="checkbox" id="oClicks" checked> Deck clicks &amp; tape chirps</label>
+      </fieldset>
+      <p class="hint">Side A has its own options panel (graphics, volume and mods) once the game page loads.
+        Side B and Side C: type your commands and press ENTER. On Side B, Esc is BREAK and Delete is CLEAR; on Side C, Esc clears the line.
+        Saved games live in this browser (Tape Library: export and import available).</p>
+    </div>
+  </section>
+  <div class="foot2">Not affiliated with, or endorsed by, Tandy Corporation or Radio Shack. Hardware and company names are used only to describe the original game. See the J-card for full credits.</div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ======= J-CARD / CREDITS ======= -->
+<div class="ov" id="ovCredits" role="dialog" aria-modal="true" aria-label="Credits">
+  <div class="card">
+    <button class="btn x" data-close>CLOSE &#10005;</button>
+    <h2>Dungeons of Daggorath</h2>
+    <p class="small">J-card &middot; credits &middot; preservation notes. Giving credit where credit is due.</p>
+
+    <h3>The original game (1982)</h3>
+    <dl>
+      <dt>Douglas J. Morgan</dt>
+      <dd>President of DynaMicro, Inc., the company that conceived, created and wrote the game. Copyright holder, and the person whose licence grant made this possible.</dd>
+      <dt>Phillip C. Landmeier</dt>
+      <dd>Morgan's partner. Originally conceived the vision of the game and was responsible for its (then) state-of-the-art sounds and realism.</dd>
+      <dt>April Landmeier</dt>
+      <dd>Artist. Drew every creature, plus all the artwork for the manual and the game cover.</dd>
+      <dt>Keith S. Kiyohara</dt>
+      <dd>Programmer. Helped write the original game and squeezed a 16K program into the 8K Program Pak. His acknowledgements, dated July 20, 1983, sit at the top of the source listing and thank &ldquo;Doug, Phil, April, and Jim&rdquo;.</dd>
+      <dt>DynaMicro, Inc. &middot; Unified Technologies, Inc.</dt>
+      <dd>DynaMicro (since dissolved) wrote the game. The 1983 source listing carries a Unified Technologies, Inc. copyright (Los Angeles).</dd>
+      <dt>Tandy / Radio Shack</dt>
+      <dd>Published Dungeons of Daggorath as a Program Pak for the TRS-80 Color Computer, with its player's manual (&copy; Tandy, not included here).</dd>
+    </dl>
+
+    <h3>The freeware release</h3>
+    <p>In a written grant, Douglas J. Morgan gave a non-exclusive, permanent, world-wide licence to Color Computer site administrators, emulator developers, programmers and anyone else who wishes to produce, duplicate, emulate or distribute the game. There is one condition: make every effort to preserve the game as close as possible to its original, unaltered form. Side B of this tape exists on those terms; the game code runs exactly as released and only the old BASIC ROM services (keyboard and tape) are stood in for.</p>
+    <img class="grant" src="credits-docs/grant_of_license.png" alt="Handwritten licence note signed by Douglas J. Morgan, dated March 7, 2002, granting Michael J. Spencer Jr. permission to copy, replicate or emulate the source code for replicating the Dungeons of Daggorath game.">
+    <p class="small">The handwritten note above (March 7, 2002) licensed Michael J. Spencer Jr. to copy, replicate or emulate the source code to replicate the game. Full text of the general grant as reproduced in the PC port: <a href="credits-docs/pc-port-license-and-morgan-grant.txt" target="_blank">pc-port-license-and-morgan-grant.txt</a>. Verification of the grant was offered through Louis Jordan; it was first published on Frodpod's Tripod page.</p>
+
+    <h3>Source release, ports and preservation</h3>
+    <dl>
+      <dt>Michael J. Spencer Jr.</dt>
+      <dd>Received the source licence, and keeps the transcribed source of the original game on GitHub (<a href="https://github.com/MichaelSpencerJr/DungeonsOfDaggorath" target="_blank" rel="noopener">MichaelSpencerJr/DungeonsOfDaggorath</a>), including his 2022 edits so it assembles with modern tools. <b>Side B's ROM is built from this source.</b></dd>
+      <dt>Richard &ldquo;Rick&rdquo; Hunerlach</dt>
+      <dd>Daggorath PC-Port (2002), the first port made from the released source.</dd>
+      <dt>&ldquo;BlatantlyX&rdquo;</dt>
+      <dd>The SDL 2 port that the web version grew out of.</dd>
+      <dt>Nathan Byrd (cognitivegears) and contributors</dt>
+      <dd>The WebAssembly / Emscripten port and the <a href="https://daggorath.online/" target="_blank" rel="noopener">daggorath.online</a> website (website under the MIT licence; see <a href="credits-docs/LICENSE-website.txt" target="_blank">LICENSE-website.txt</a>). <b>Side A is that port.</b> C++ code: <a href="https://github.com/cognitivegears/DungeonsOfDaggorath" target="_blank" rel="noopener">cognitivegears/DungeonsOfDaggorath</a>.</dd>
+      <dt>SDL 2 &amp; SDL_mixer</dt>
+      <dd>Used by the PC and web ports (zlib licence). Emscripten, used to compile the web port.</dd>
+      <dt>Retro Hack Shack</dt>
+      <dd>For a great video guide to the game, linked from the port's About page.</dd>
+      <dt>The Color Computer community</dt>
+      <dd>Everyone who kept the cassettes, scanned the manuals and documented the machine. A scan of the player's manual lives at the Internet Archive (button on the deck); it is linked, not bundled, because the manual is still &copy; Tandy.</dd>
+    </dl>
+
+    <h3>This cassette deck</h3>
+    <p>Built for EH and Jon at Stoney Bros Studios, who played this on tape back in the day. The deck page, the 6809 assembler used to build the ROM from source, and the Color Computer emulator behind Side B were written by Claude (Anthropic) for this project.</p>
+
+    <h3>Side C &middot; GO SWILL?</h3>
+    <p>An original game written for this deck (not part of Dungeons of Daggorath, and not from any 1982 source). The story, characters and floor plan are fictional. The setting is real: the Wallace Complex at the University of Idaho in Moscow opened its first two wings and its cafeteria in 1963 and grew to four wings (Ballard, Stevenson, Willey and Gooding), with Gault and Upham halls close by. Wing names and dates are from the University of Idaho Library's campus-buildings pages. Corrections from anyone who lived there are very welcome.</p>
+
+    <h3>Preservation notes (for fellow archivists)</h3>
+    <table>
+      <tr><th>Side B ROM</th><td><code>rom/daggorath-assembled-from-released-source.bin</code>, 8188 bytes ($C000&ndash;$DFFB)</td></tr>
+      <tr><th>SHA-256</th><td><code>bf748e9cf1229f03cef8c83f0b7956f1d4198128c04a954d1425f0a8694c943d</code></td></tr>
+      <tr><th>Origin</th><td>Assembled from the released source by <code>tools/asm6809.py</code> (our own 6809 assembler). <b>This image is not verified byte-for-byte against a dump of the Tandy cartridge.</b> If you have a verified dump, compare them and tell us.</td></tr>
+      <tr><th>Machine</th><td>MC6809 CPU, two MC6821 PIAs, SAM + VDG (256&times;192 two-colour graphics), 6-bit DAC sound, keyboard matrix. The game does its own hardware setup.</td></tr>
+      <tr><th>Stood in for</th><td>Only the BASIC ROM entry points the Pak calls through its $A000 table: key polling and tape block I/O (BLKIN, BLKOUT, leader, sync). Tape saves are stored as the game's own blocks, not as audio.</td></tr>
+      <tr><th>Colour</th><td>Artifact colours are an approximation of NTSC composite output; use <i>Swap orange / blue</i> if your memory of the colours says otherwise.</td></tr>
+      <tr><th>Side A</th><td>daggorath.online threaded build (needs cross-origin isolation: handled by the included service worker or local server), with the single-threaded build as a fallback.</td></tr>
+    </table>
+    <p class="small">TRS-80, Color Computer, Radio Shack and Tandy are trademarks of their respective owners. This is a fan preservation project, made under the licence grant above.</p>
+  </div>
+</div>
+
+<!-- ======= HOW TO PLAY ======= -->
+<div class="ov" id="ovHow" role="dialog" aria-modal="true" aria-label="How to play">
+  <div class="card">
+    <button class="btn x" data-close>CLOSE &#10005;</button>
+    <h2>How to play</h2>
+    <p class="small">You type short commands and press ENTER; each word can be abbreviated to its first letter(s). The 1983 manual (link on the deck) has the full story.</p>
+    <table>
+      <tr><th>Command</th><th>Examples</th><th>What it does</th></tr>
+      <tr><td>MOVE</td><td><code>M</code> <code>M B</code> <code>M L</code> <code>M R</code></td><td>Step forward, back, left or right</td></tr>
+      <tr><td>TURN</td><td><code>T L</code> <code>T R</code> <code>T A</code></td><td>Turn left, right or around</td></tr>
+      <tr><td>CLIMB</td><td><code>C U</code> <code>C D</code></td><td>Up a ladder, down a ladder or hole</td></tr>
+      <tr><td>EXAMINE / LOOK</td><td><code>E</code> then <code>L</code></td><td>List floor items and your pack; then return to the view</td></tr>
+      <tr><td>GET / PULL</td><td><code>G R T</code> <code>P L SW</code></td><td>Pick up from the floor, or pull from your pack, into a hand</td></tr>
+      <tr><td>STOW / DROP</td><td><code>S R</code> <code>D L</code></td><td>Put the held item in the pack, or on the floor</td></tr>
+      <tr><td>ATTACK / USE</td><td><code>A L</code> <code>U R</code></td><td>Attack with, or use, the item in that hand</td></tr>
+      <tr><td>REVEAL</td><td><code>R L</code></td><td>Try to reveal what a ring or scroll is</td></tr>
+      <tr><td>INCANT</td><td><code>I STEEL</code></td><td>Speak a ring's magic word</td></tr>
+      <tr><td>ZSAVE / ZLOAD</td><td><code>ZS SAVEONE</code> <code>ZL SAVEONE</code></td><td>Save to / load from the cassette (see below)</td></tr>
+    </table>
+    <h3>On this deck</h3>
+    <ul>
+      <li><b>Side B:</b> press <b>REC</b> to name a tape and save (it types <code>ZSAVE</code> for you), or <b>PLAY</b> while a game is running to pick a saved game (it types <code>ZLOAD</code>). Typing the commands yourself works exactly like the original.</li>
+      <li><b>Side A:</b> the port has its own on-screen buttons, graphics modes, volume and optional mods.</li>
+      <li><b>STOP/EJECT</b> powers the game off. <b>PAUSE</b> freezes Side B.</li>
+    </ul>
+    <p class="small">Commands above follow the player's guide as summarised on the daggorath.online How to Play page.</p>
+    <h3>Side C &middot; GO SWILL?</h3>
+    <p class="small">Fall 1991. It's 5:30 PM and the cafeteria closes at 6:30. Type short commands and press ENTER, or use the arrow keys (up = move, left/right = turn, down = turn around).</p>
+    <table>
+      <tr><th>Command</th><th>Examples</th></tr>
+      <tr><td>Move and turn</td><td><code>M</code> <code>TL</code> <code>TR</code> <code>TA</code></td></tr>
+      <tr><td>Things</td><td><code>GET ALL</code> <code>DROP PEN</code> <code>USE PEN</code> <code>GIVE TAPE</code> <code>EAT</code> <code>INV</code></td></tr>
+      <tr><td>People and places</td><td><code>E</code> (look) <code>E DESK</code> <code>TALK</code> <code>KNOCK</code> <code>TIME</code> <code>HELP</code></td></tr>
+    </table>
+    <p class="small"><b>Gamepad</b> (plug in and press any button): d-pad or left stick = move (up), turn left, turn right, turn around (down). A = get, B = use, LB = give (these open an item picker: d-pad to choose, A to confirm, B to cancel). X = examine, Y = talk, RB = knock, LT = eat, RT = inventory, Back = help, stick click = wait. Start or A begins and restarts.</p>
+    <p class="small">Side C has no tape saves: a run only takes a few minutes. Pause works. Colour and display options apply to it too.</p>
+  </div>
+</div>
+
+<!-- ======= TAPE LIBRARY ======= -->
+<div class="ov" id="ovLib" role="dialog" aria-modal="true" aria-label="Tape library">
+  <div class="card">
+    <button class="btn x" data-close>CLOSE &#10005;</button>
+    <h2>Tape library</h2>
+    <p class="small" id="libInfo">Games saved to Side B in this browser.</p>
+    <div id="lib"></div>
+    <div class="row">
+      <button class="btn" id="libExport">EXPORT TAPE FILE</button>
+      <label class="btn">IMPORT TAPE FILE<input type="file" id="libImport" accept=".json,application/json" hidden></label>
+      <button class="btn" id="libWipe">ERASE ALL</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======= NAME PROMPT ======= -->
+<div class="ov" id="ovName" role="dialog" aria-modal="true" aria-label="Name your save">
+  <div class="card" style="max-width:480px">
+    <button class="btn x" data-close>CLOSE &#10005;</button>
+    <h2>Record</h2>
+    <p>Name this save (up to 8 letters or digits). Saving over an existing name replaces it.</p>
+    <form id="nameForm"><input class="name" id="nameInput" maxlength="8" autocomplete="off" spellcheck="false" value="SAVEONE" aria-label="Save name">
+      <button class="btn dark" type="submit">&#9679; RECORD</button></form>
+  </div>
+</div>
+
+<script src="js/coco.js"></script>
+<script src="js/goswill.js"></script>
+<script src="js/rom.js"></script>
+<script>
+(function () {
+"use strict";
+
+/* ------------------------------------------------------------ helpers */
+var $ = function (s) { return document.querySelector(s); };
+function store(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function toast(msg) { var t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove("show"); }, 2600); }
+
+/* ------------------------------------------------------------ cross-origin isolation for Side A (static hosts) */
+if (!window.crossOriginIsolated && "serviceWorker" in navigator && window.isSecureContext) {
+  var tried = false; try { tried = sessionStorage.getItem("dodCoi") === "1"; } catch (e) {}
+  if (!tried) {
+    try { sessionStorage.setItem("dodCoi", "1"); } catch (e) {}
+    navigator.serviceWorker.register("serviceworker.js").then(function (reg) {
+      var reload = function () { location.reload(); };
+      if (reg.active && !navigator.serviceWorker.controller) reload();
+      else reg.addEventListener("updatefound", function () {
+        var w = reg.installing; if (w) w.addEventListener("statechange", function () { if (w.state === "activated") reload(); });
+      });
+    }).catch(function () {});
+  }
+}
+
+/* ------------------------------------------------------------ state */
+var side = "A", running = false, paused = false, emu = null, raf = 0, lastTs = 0, acc = 0;
+var opts = Object.assign({ color: "artifact", swap: false, smooth: false, scan: true, glow: true, vol: 60, clicks: true }, store("dodDeck.opts", {}));
+var screen = $("#screen"), g = screen.getContext("2d"), img = g.createImageData(256, 192), bits = new Uint8Array(256 * 192);
+var frameEl = $("#portFrame"), idle = $("#idle"), box = $("#screenBox");
+var injectQ = [], injectWait = 0, held = {}, sw = null;
+
+/* ------------------------------------------------------------ audio */
+var ac = null, nextT = 0, dc = 0, lastLvl = 0;
+function audioOn() {
+  if (!ac) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return; try { ac = new C(); } catch (e) { return; } }
+  if (ac.state === "suspended") ac.resume();
+}
+function click(freq, ms, vol) {
+  if (!ac || !opts.clicks) return;
+  var n = Math.max(1, Math.floor(ac.sampleRate * ms / 1000)), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+  for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (n / 6)) * (vol || .4) * (0.6 + 0.4 * Math.sin(i * freq / ac.sampleRate * 6.283));
+  var s = ac.createBufferSource(), gn = ac.createGain(); gn.gain.value = opts.vol / 100; s.buffer = b; s.connect(gn); gn.connect(ac.destination); s.start();
+}
+function beep(freq, ms) { // a plain square-wave beep for Side C
+  if (!ac || !opts.clicks) return;
+  var n = Math.floor(ac.sampleRate * ms / 1000), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+  for (var i = 0; i < n; i++) d[i] = (Math.floor(i * freq * 2 / ac.sampleRate) % 2 ? 1 : -1) * .1 * Math.min(1, i / 120, (n - i) / 120);
+  var s = ac.createBufferSource(), gn = ac.createGain(); gn.gain.value = opts.vol / 100; s.buffer = b; s.connect(gn); gn.connect(ac.destination); s.start();
+}
+function chirp(ms) { // little FSK-ish warble for tape activity
+  if (!ac || !opts.clicks) return;
+  var n = Math.floor(ac.sampleRate * ms / 1000), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), ph = 0;
+  for (var i = 0; i < n; i++) { var f = (Math.floor(i / (ac.sampleRate / 1200)) % 2) ? 2400 : 1200; ph += f / ac.sampleRate; d[i] = Math.sin(ph * 6.283) * .12 * Math.min(1, i / 200, (n - i) / 200); }
+  var s = ac.createBufferSource(), gn = ac.createGain(); gn.gain.value = opts.vol / 100; s.buffer = b; s.connect(gn); gn.connect(ac.destination); s.start();
+}
+function pumpAudio(events) {
+  if (!ac) return;
+  var SR = 48000, N = 800, b = ac.createBuffer(1, N, SR), d = b.getChannelData(0), idx = 0, lvl = lastLvl, total = CoCo.CYCLES_PER_FRAME;
+  for (var i = 0; i < N; i++) {
+    var cyc = i * total / N;
+    while (idx < events.length && events[idx] <= cyc) { lvl = events[idx + 1]; idx += 2; }
+    dc += (lvl - dc) * 0.0015;
+    d[i] = (lvl - dc) * 0.9;
+  }
+  lastLvl = lvl;
+  var s = ac.createBufferSource(), gn = ac.createGain(); gn.gain.value = (opts.vol / 100) * 0.7;
+  s.buffer = b; s.connect(gn); gn.connect(ac.destination);
+  var now = ac.currentTime;
+  if (nextT < now + 0.02) nextT = now + 0.06;
+  s.start(nextT); nextT += N / SR;
+}
+
+/* ------------------------------------------------------------ Side B video */
+var PAL = {
+  artifact: function (sw) { return { k: [0, 0, 0], w: [250, 250, 240], a: sw ? [52, 148, 255] : [238, 112, 36], b: sw ? [238, 112, 36] : [52, 148, 255] }; },
+  green: function () { return { off: [0, 20, 0], on: [70, 255, 90] }; },
+  amber: function () { return { off: [18, 8, 0], on: [255, 178, 46] }; },
+  white: function () { return { off: [6, 6, 6], on: [236, 236, 226] }; }
+};
+function render() { emu.frameBits(bits); present(); }
+function present() {                       // 1-bit screen -> canvas (shared by Side B and Side C)
+  var px = img.data, p = PAL[opts.color](opts.swap), x, y, o, i, c;
+  if (opts.color === "artifact") {
+    for (y = 0; y < 192; y++) for (x = 0; x < 256; x += 2) {
+      i = y * 256 + x; var b0 = bits[i], b1 = bits[i + 1];
+      c = b0 ? (b1 ? p.w : p.a) : (b1 ? p.b : p.k);
+      o = i * 4;
+      px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = 255;
+      px[o + 4] = c[0]; px[o + 5] = c[1]; px[o + 6] = c[2]; px[o + 7] = 255;
+    }
+  } else {
+    for (i = 0; i < 49152; i++) { c = bits[i] ? p.on : p.off; o = i * 4; px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = 255; }
+  }
+  g.putImageData(img, 0, 0);
+}
+
+/* ------------------------------------------------------------ tape (Side B) */
+var TAPE_KEY = "dodDeck.tape.v1";
+function decodeName(data) {
+  var s = "";
+  for (var i = 0; i < 8; i++) { var v = data[i]; if (v === undefined || v === 255) break; s += (v >= 1 && v <= 26) ? String.fromCharCode(64 + v) : (v >= 48 && v <= 57 ? String.fromCharCode(v) : "?"); }
+  return s;
+}
+function files(blocks) {
+  var out = [], cur = null;
+  blocks.forEach(function (b, i) {
+    if (b.type === 0) { cur = { name: decodeName(b.data), start: i, end: i, bytes: 0 }; out.push(cur); }
+    else if (cur) { cur.end = i; cur.bytes += b.len; }
+  });
+  return out;
+}
+function dedupe(blocks) { // keep the newest file for each name
+  var fs = files(blocks), seen = {}, drop = {};
+  for (var i = fs.length - 1; i >= 0; i--) { if (seen[fs[i].name]) { for (var j = fs[i].start; j <= fs[i].end; j++) drop[j] = 1; } seen[fs[i].name] = 1; }
+  return blocks.filter(function (_, k) { return !drop[k]; });
+}
+function tapeBlocks() { return (emu && emu.tape ? emu.tape.blocks : store(TAPE_KEY, { blocks: [] }).blocks) || []; }
+function persistTape() { save(TAPE_KEY, { format: "dod-hle-tape-v1", blocks: emu.tape.blocks }); }
+
+var lastEv = "", activeT = 0, counter = 0;
+function tapeActivity(ms) {
+  $("#cassette").classList.add("spin"); $("#unit").classList.add("busy"); $("#unitWrap").classList.add("busy");
+  clearTimeout(activeT); activeT = setTimeout(function () { $("#cassette").classList.remove("spin"); $("#unit").classList.remove("busy"); $("#unitWrap").classList.remove("busy"); $("#lampRec").classList.remove("on"); setStatus(); }, ms || 1400);
+}
+function setCounter(n) {
+  counter = ((n % 1000) + 1000) % 1000; var s = ("00" + counter).slice(-3), sp = $("#counter").children;
+  for (var i = 0; i < 3; i++) sp[i].textContent = s[i];
+  document.documentElement.style.setProperty("--pk", (counter / 999).toFixed(3));   // tape moves from the left reel to the right
+}
+function onTape(ev, t) {
+  var wasRead = lastEv === "read";
+  if (ev === "sync") { if (t.rewind || !wasRead) { t.pos = 0; t.rewind = false; } }
+  if (ev === "leader" && lastEv !== "write") t.pos = t.blocks.length;
+  if (ev === "read") { if (t.blocks[t.pos - 1] && t.blocks[t.pos - 1].type === 255) t.rewind = true; setStatus("PLAY"); }
+  if (ev === "write") { setStatus("REC"); $("#lampRec").classList.add("on"); }
+  if (ev === "write-end") {
+    t.blocks = dedupe(t.blocks); t.pos = t.blocks.length; persistTape();
+    var fs = files(t.blocks), last = fs.length ? fs[fs.length - 1].name : "";
+    toast("TAPE: SAVED " + last); chirp(220);
+  }
+  if (ev === "eot") { t.rewind = true; toast("TAPE: FILE NOT FOUND (rewound)"); }
+  if (ev === "error") { toast("TAPE: I/O ERROR - game restarted"); }
+  if (ev === "read" || ev === "write" || ev === "leader" || ev === "sync") { tapeActivity(); setCounter(counter + 1); if (ev !== "sync") chirp(40); }
+  lastEv = ev;
+}
+
+/* ------------------------------------------------------------ Side B run loop */
+function codeFor(e) {
+  var k = e.key;
+  if (k.length === 1) { var c = k.toUpperCase().charCodeAt(0); return (c >= 32 && c <= 95) ? c : 0; }
+  switch (k) { case "Enter": return 13; case "Backspace": return 8; case "Escape": return 3; case "Delete": return 12;
+    case "ArrowLeft": return 8; case "ArrowRight": return 9; case "ArrowDown": return 10; case "ArrowUp": return 94; }
+  return 0;
+}
+function matrixChar(code) { return code === 13 ? "\r" : String.fromCharCode(code); }
+function typeText(s) { for (var i = 0; i < s.length; i++) injectQ.push(s.charCodeAt(i)); }
+
+function frame() {
+  if (injectQ.length && --injectWait <= 0 && emu.keyQueue.length < 3) {
+    var c = injectQ.shift(); emu.pushKey(c); var ch = matrixChar(c); emu.key(ch, true);
+    setTimeout(function () { emu.key(ch, false); }, 50); injectWait = 4;
+  }
+  var ev = emu.runFrame();
+  render(); pumpAudio(ev);
+}
+function loop(ts) {
+  raf = requestAnimationFrame(loop);
+  if (running && side === "C" && sw && !paused) sw.tick(ts);
+  if (!running || side !== "B" || paused) { lastTs = ts; return; }
+  acc += Math.min(100, ts - lastTs); lastTs = ts;
+  var n = 0; while (acc >= 16.667 && n < 4) { frame(); acc -= 16.667; n++; }
+  if (n === 4) acc = 0;
+}
+raf = requestAnimationFrame(loop);
+
+function startB() {
+  emu = new CoCo(Uint8Array.from(atob(window.DOD_ROM_B64), function (c) { return c.charCodeAt(0); }));
+  emu.tape.blocks = store(TAPE_KEY, { blocks: [] }).blocks || [];
+  emu.tape.pos = 0; emu.tape.rewind = true; emu.ontape = onTape; lastEv = ""; injectQ = []; lastLvl = 0; dc = 0; nextT = 0;
+  screen.style.display = "block"; frameEl.style.display = "none"; idle.style.display = "none";
+  screen.classList.remove("warm"); void screen.offsetWidth; screen.classList.add("warm");
+  screen.focus({ preventScroll: true });
+  $("#tvInfo").textContent = "SIDE B \u00B7 ORIGINAL ROM";
+}
+
+function startC() {
+  sw = GoSwill({ bits: bits, present: present, opts: function () { return opts; }, click: click, beep: beep });
+  screen.style.display = "block"; frameEl.style.display = "none"; idle.style.display = "none";
+  screen.classList.remove("warm"); void screen.offsetWidth; screen.classList.add("warm");
+  sw.start(); window.goSwillDebug = sw.debug; screen.focus({ preventScroll: true });
+  $("#tvInfo").textContent = "SIDE C \u00B7 GO SWILL?";
+}
+
+/* ------------------------------------------------------------ transport */
+function setStatus(s) { $("#status").textContent = s || (running ? (paused ? "PAUSED" : "PLAYING") : "STOPPED"); }
+function setKeys() {
+  $("#kPlay").classList.toggle("down", running);
+  $("#kPause").classList.toggle("down", paused);
+  $("#kRec").disabled = !(running && side === "B");
+  $("#kPause").disabled = !(running && (side === "B" || side === "C"));
+  $("#kStop").disabled = false;
+  $("#lampPlay").classList.toggle("on", running && !paused);
+}
+var lidOpen = false, lidT = 0;
+function setLid(open) { if (open === lidOpen) return; lidOpen = open; $("#lid").classList.toggle("open", open); click(open ? 140 : 220, 110, .7); }
+var started = false;
+function pickSide(s) {
+  if (running) { toast("Press STOP/EJECT before flipping the tape."); return; }
+  var changed = started && s !== side; side = s; click(900, 60, .5);
+  $("#pickA").setAttribute("aria-pressed", s === "A"); $("#pickB").setAttribute("aria-pressed", s === "B"); $("#pickC").setAttribute("aria-pressed", s === "C");
+  var setLabel = function () {
+    $("#sideTag").textContent = s;
+    $("#lblSub").innerHTML = s === "A" ? "SIDE A &middot; MODERN PORT &middot; MODS &amp; OPTIONS" : s === "B" ? "SIDE B &middot; ORIGINAL 8K ROM &middot; REAL TAPE SAVES" : "SIDE C &middot; GO SWILL? &middot; FALL 1991";
+  };
+  if (changed) {
+    clearTimeout(lidT); setLid(true);
+    setTimeout(function () { var c = $("#cassette"); c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip"); setTimeout(setLabel, 300); }, 380);
+    lidT = setTimeout(function () { setLid(false); }, 1500);
+  } else setLabel();
+  started = true;
+  $("#sideHint").textContent = s === "A" ? "The daggorath.online port, with its mods and options." : s === "B" ? "The original program, emulated. ZSAVE and ZLOAD write to a virtual tape stored in this browser." : "Original game. Fall 1991, University of Idaho. Get to dinner before the cafeteria closes.";
+  document.body.classList.toggle("sideA", s === "A");
+  setCounter(0);
+}
+function play() {
+  audioOn();
+  if (running) {
+    if (side === "B") { if (paused) { paused = false; setStatus(); setKeys(); } else openLib(); }
+    return;
+  }
+  if (lidOpen) { setLid(false); setTimeout(play, 450); return; }
+  click(300, 90, .7);
+  running = true; paused = false;
+  if (side === "A") {
+    idle.style.display = "none"; screen.style.display = "none"; frameEl.style.display = "block";
+    frameEl.src = window.crossOriginIsolated ? "port/index.html" : "port/single.html";
+    $("#tvInfo").textContent = "SIDE A \u00B7 MODERN PORT";
+    setTimeout(function () { try { frameEl.focus(); } catch (e) {} }, 300);
+    tapeActivity(2500); setCounter(1);
+  } else if (side === "C") { startC(); tapeActivity(2000); }
+  else { startB(); tapeActivity(2000); }
+  setStatus("LOADING"); setTimeout(function () { setStatus(); }, 1200); setKeys();
+}
+function stop() {
+  if (!running) { clearTimeout(lidT); setLid(!lidOpen); click(300, 90, .7); return; }
+  if (!confirm("Power the game off? Anything you have not saved will be lost.")) return;
+  click(200, 90, .7);
+  running = false; paused = false; emu = null; sw = null; injectQ = [];
+  frameEl.src = "about:blank"; frameEl.style.display = "none"; screen.style.display = "none"; idle.style.display = "flex";
+  $("#tvInfo").textContent = "NO SIGNAL"; $("#cassette").classList.remove("spin"); setStatus(); setKeys(); setCounter(0);
+  setTimeout(function () { setLid(true); }, 350);
+}
+function rec() {
+  if (!(running && side === "B")) { toast(side === "C" ? "Side C has no tape saves. A run only takes a few minutes." : "REC works on Side B. Side A has its own save buttons."); return; }
+  click(300, 90, .7); openOv("ovName"); $("#nameInput").focus(); $("#nameInput").select();
+}
+function spinTo(dir) {
+  click(500, 150, .5); tapeActivity(900); setCounter(counter + dir * 40);
+  toast(dir < 0 ? "Rewound. The game still finds its save by name." : "Fast forward. (Counter only.)");
+}
+
+$("#kPlay").onclick = play; $("#kStop").onclick = stop; $("#kRec").onclick = rec;
+$("#kRew").onclick = function () { spinTo(-1); }; $("#kFf").onclick = function () { spinTo(1); };
+$("#kPause").onclick = function () { if (!running || (side !== "B" && side !== "C")) return; click(300, 60, .5); paused = !paused; setStatus(); setKeys(); };
+$("#rst").onclick = function () { click(500, 60, .6); setCounter(0); };
+$("#cassette").onclick = function () { if (!running) pickSide(side === "A" ? "B" : side === "B" ? "C" : "A"); };
+$("#pickA").onclick = function () { pickSide("A"); }; $("#pickB").onclick = function () { pickSide("B"); }; $("#pickC").onclick = function () { pickSide("C"); };
+
+/* ------------------------------------------------------------ overlays */
+var openOvEl = null;
+function openOv(id) { closeOv(); openOvEl = $("#" + id); openOvEl.classList.add("open"); var c = openOvEl.querySelector(".card"); if (c) c.scrollTop = 0; }
+function closeOv() { if (openOvEl) openOvEl.classList.remove("open"); openOvEl = null; if (running && (side === "B" || side === "C")) screen.focus({ preventScroll: true }); }
+document.querySelectorAll("[data-close]").forEach(function (b) { b.onclick = closeOv; });
+document.querySelectorAll(".ov").forEach(function (o) { o.addEventListener("mousedown", function (e) { if (e.target === o) closeOv(); }); });
+$("#bCredits").onclick = function () { openOv("ovCredits"); };
+$("#bHow").onclick = function () { openOv("ovHow"); };
+$("#bLib").onclick = function () { openLib(); };
+$("#bOpts").onclick = function () { var o = $("#opts"), on = !o.classList.contains("open"); o.classList.toggle("open", on); this.setAttribute("aria-expanded", on); };
+
+$("#nameForm").onsubmit = function (e) {
+  e.preventDefault();
+  var n = $("#nameInput").value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+  if (!n) { toast("Give the tape a name."); return; }
+  closeOv(); typeText("ZSAVE " + n + "\r");
+};
+
+/* ---- tape library ---- */
+function openLib() {
+  var blocks = tapeBlocks(), fs = files(blocks), el = $("#lib"); el.innerHTML = "";
+  $("#libInfo").textContent = fs.length ? fs.length + " saved game" + (fs.length > 1 ? "s" : "") + " on Side B in this browser." : "Nothing recorded yet. In a Side B game, press REC (or type ZS NAME) to save.";
+  fs.forEach(function (f) {
+    var d = document.createElement("div"); d.className = "item";
+    d.innerHTML = "<span><b></b> <span class='small'>" + f.bytes + " bytes</span></span><span></span>";
+    d.querySelector("b").textContent = f.name;
+    var box2 = d.lastChild;
+    if (running && side === "B") { var l = document.createElement("button"); l.className = "btn dark"; l.textContent = "\u25B6 LOAD"; l.onclick = function () { closeOv(); typeText("ZLOAD " + f.name + "\r"); }; box2.appendChild(l); }
+    var x = document.createElement("button"); x.className = "btn"; x.textContent = "ERASE"; x.onclick = function () {
+      if (!confirm("Erase " + f.name + " from the tape?")) return;
+      var bl = tapeBlocks().filter(function (_, k) { return k < f.start || k > f.end; });
+      if (emu) { emu.tape.blocks = bl; emu.tape.pos = 0; } save(TAPE_KEY, { format: "dod-hle-tape-v1", blocks: bl }); openLib();
+    }; box2.appendChild(x);
+    el.appendChild(d);
+  });
+  if (fs.length && !(running && side === "B")) { var p = document.createElement("p"); p.className = "small"; p.textContent = "Start Side B and press PLAY while the game is running to load a save."; el.appendChild(p); }
+  openOv("ovLib");
+}
+$("#libExport").onclick = function () {
+  var blob = new Blob([JSON.stringify({ format: "dod-hle-tape-v1", blocks: tapeBlocks() })], { type: "application/json" });
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "daggorath-tape.json"; document.body.appendChild(a); a.click(); a.remove();
+};
+$("#libImport").onchange = function () {
+  var f = this.files[0]; if (!f) return; var r = new FileReader();
+  r.onload = function () {
+    try { var j = JSON.parse(r.result); if (!j || j.format !== "dod-hle-tape-v1" || !Array.isArray(j.blocks)) throw 0;
+      var ok = j.blocks.every(function (b) { return b && typeof b.type === "number" && Array.isArray(b.data) && b.data.length <= 255; });
+      if (!ok) throw 0;
+      var merged = dedupe(tapeBlocks().concat(j.blocks)); save(TAPE_KEY, { format: "dod-hle-tape-v1", blocks: merged }); if (emu) { emu.tape.blocks = merged; emu.tape.pos = 0; }
+      toast("Tape imported."); openLib();
+    } catch (e) { toast("That is not a Daggorath tape file."); }
+  }; r.readAsText(f); this.value = "";
+};
+$("#libWipe").onclick = function () { if (!confirm("Erase every saved game on this tape?")) return; save(TAPE_KEY, { format: "dod-hle-tape-v1", blocks: [] }); if (emu) { emu.tape.blocks = []; emu.tape.pos = 0; } openLib(); };
+
+/* ------------------------------------------------------------ keyboard (Side B) */
+window.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && openOvEl) { closeOv(); e.preventDefault(); return; }
+  if (running && side === "C" && sw && !openOvEl && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    var tg0 = e.target && e.target.tagName; if (tg0 === "INPUT" || tg0 === "SELECT" || tg0 === "TEXTAREA" || paused) return;
+    if (sw.key(e)) e.preventDefault(); return;
+  }
+  if (!(running && side === "B") || openOvEl || e.ctrlKey || e.metaKey || e.altKey) return;
+  var tg = e.target && e.target.tagName; if (tg === "INPUT" || tg === "SELECT" || tg === "TEXTAREA") return;
+  var c = codeFor(e); if (!c) return;
+  e.preventDefault(); if (e.repeat || paused) return;
+  emu.pushKey(c); var ch = matrixChar(c); emu.key(ch, true); held[e.code] = ch;
+});
+window.addEventListener("keyup", function (e) { var ch = held[e.code], m = emu; if (ch && m) { delete held[e.code]; setTimeout(function () { m.key(ch, false); }, 70); } }); // hold the matrix key a few frames so the attract-mode scan sees quick taps
+
+/* ------------------------------------------------------------ options */
+function applyOpts() {
+  $("#oColor").value = opts.color; $("#oSwap").checked = opts.swap; $("#oSmooth").checked = opts.smooth; $("#oScan").checked = opts.scan; $("#oGlow").checked = opts.glow; $("#oVol").value = opts.vol; $("#oClicks").checked = opts.clicks;
+  screen.classList.toggle("smooth", opts.smooth); box.classList.toggle("scan", opts.scan); box.classList.toggle("glow", opts.glow);
+  save("dodDeck.opts", opts); if (emu && paused) render(); if (sw) sw.render();
+}
+[["oColor", "color", "value"], ["oSwap", "swap", "checked"], ["oSmooth", "smooth", "checked"], ["oScan", "scan", "checked"], ["oGlow", "glow", "checked"], ["oClicks", "clicks", "checked"]].forEach(function (a) {
+  $("#" + a[0]).onchange = function () { opts[a[1]] = this[a[2]]; applyOpts(); };
+});
+$("#oVol").oninput = function () { opts.vol = +this.value; applyOpts(); };
+
+/* ------------------------------------------------------------ stamp: use the real image if the file is present */
+var si = $("#stampImg"); si.onload = function () { si.style.display = "block"; $("#stampFallback").style.display = "none"; }; si.onerror = function () { si.remove(); };
+if (si.complete && si.naturalWidth) si.onload();
+
+setInterval(function () { if (running && !paused) { setCounter(counter + 1); $("#cassette").classList.add("spin"); } }, 2500);   // the counter creeps along while the tape plays
+applyOpts(); pickSide("A"); setKeys(); setStatus();
+window.addEventListener("pagehide", function () { if (emu && running) persistTape(); });
+})();
+</script>
+</body>
+</html>

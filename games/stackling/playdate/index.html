@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STACKLING! for Playdate — ENGINE²</title>
+<meta name="description" content="Playdate port of ENGINE&sup2; STACKLING!, a falling-block stacking game from the console that never had one. Turn with the crank.">
+<style>
+:root{--plate:#24d6ff;--plate-in:#0a1420;--plate-fill:#5fe3ff;--ink:#060c14;--ink2:#165078;--sans:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#f6f2e8}
+body{font-family:var(--sans);display:flex;flex-direction:column;align-items:center;padding:6vh 1rem 4rem;line-height:1.5}
+.back{position:fixed;top:16px;left:16px;font:11px ui-monospace,monospace;letter-spacing:.06em;text-decoration:none;color:#55585c;opacity:.75}
+.back:hover{opacity:1;color:#9C90D9}
+.wrap{width:min(720px,94vw)}
+.art{border:4px solid var(--plate);border-radius:3px;overflow:hidden;background:#000;aspect-ratio:450/369}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.plate{margin-top:8px;border-radius:13px;background:var(--plate);padding:5px}
+.plate>div{border-radius:10px;background:var(--plate-in);padding:2.5px}
+.plate>div>div{border-radius:8px;background:var(--plate-fill);padding:.8em 1em .9em;text-align:center;color:var(--ink)}
+.title{font:700 clamp(22px,3vw,30px)/1.1 var(--sans);margin:0}
+.tag{margin:.35em 0 0;font-size:14px}
+.btns{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:.9em}
+.btn{display:inline-block;border-radius:999px;padding:.45em 1.1em;font:700 12px/1 var(--sans);letter-spacing:.06em;text-decoration:none;color:var(--ink);background:rgba(6,12,20,.18)}
+.btn:hover{background:var(--ink);color:#f6f2e8}
+.btn.off{opacity:.55;pointer-events:none}
+h2{font:700 15px/1 var(--sans);letter-spacing:.12em;color:var(--plate);margin:2.2rem 0 .6rem}
+p,li{font-size:15px;color:#e6e1d4}
+ul{padding-left:1.2em;margin:.3em 0}
+.note{font-size:13px;color:#9a968a}
+code{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#ffe9b0}
+</style>
+</head>
+<body>
+<a class="back" href="../">&#8592; STACKLING!</a>
+<div class="wrap">
+  <div class="art"><img src="../../hub/art_stackling.jpg" alt=""></div>
+  <div class="plate"><div><div>
+    <p class="title">STACKLING! for Playdate</p>
+    <p class="tag">Ten across, twenty down, seven shapes, and the pile never stops growing!</p>
+    <div class="btns">
+      <a class="btn" href="STACKLING_Playdate_source.zip" download>DOWNLOAD SOURCE (.ZIP)</a>
+    </div>
+  </div></div></div>
+  <h2>TURN WITH THE CRANK</h2>
+  <ul>
+    <li><b>Left/right</b> slides the shape. <b>DOWN</b> drops it faster, <b>UP</b> slams it down.</li>
+    <li><b>A</b> or the <b>crank</b> (a sixth of a turn per click) turns it one way; <b>B</b> turns it back.</li>
+  </ul>
+  <h2>THREE MODES</h2>
+  <ul>
+    <li><b>Solo Stack</b> and <b>Vs Computer</b> play like the browser game, including junk rows sent at the other side. Best solo score is saved.</li>
+    <li>One handheld can't host two players at once, so the third mode is a <b>40 Line Race</b> with your best time saved.</li>
+    <li>The screen is black and white, so each of the seven shapes has its own mark inside the blocks, and junk rows are dotted.</li>
+    <li>The shared ENGINE&sup2; Playdate menu and title card.</li>
+  </ul>
+  <h2>PLAY IT</h2>
+  <p>This port is source only for now. Unzip the download and double-click <code>BUILD AND PLAY.bat</code> (Windows, needs the Playdate SDK) to compile it and open the simulator, or run <code>pdc</code> on the <code>source</code> folder yourself. It has not yet been run on a real Playdate, so sound and crank feel are untested.</p>
+
+  <h2>CREDITS</h2>
+  <p>Playdate port of ENGINE&sup2; STACKLING!, a 1978-style falling-block game for the console that never had one.</p>
+</div>
+</body>
+</html>

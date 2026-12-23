@@ -76,10 +76,11 @@ body.sideA #screenBox{aspect-ratio:auto;height:min(78vh,760px);min-height:520px;
 .screw{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#aaa 60%,#777);box-shadow:0 1px 1px #0006}
 .screw::after{content:"";position:absolute;left:1px;right:1px;top:4px;height:2px;background:#555;transform:rotate(35deg)}
 .s1{left:9px;top:9px}.s2{right:9px;top:9px}.s3{left:9px;bottom:12px}.s4{right:9px;bottom:12px}
-.ledge{display:grid;grid-template-columns:90px 1fr auto;gap:14px;align-items:center;padding:0 6px}
+.ledge{display:grid;grid-template-columns:90px 1fr auto;gap:14px;align-items:center;padding:0 6px 8px}
 .grille{height:34px;border-radius:6px;background:repeating-linear-gradient(90deg,#8d887b 0 3px,#d7d3c7 3px 8px);box-shadow:inset 0 2px 4px #0006;opacity:.9}
 .plate{text-align:center;font:700 13px/1.1 "Arial Narrow",Arial,sans-serif;letter-spacing:.32em;color:#4a463a;text-shadow:0 1px 0 #fff}
 .plate span{display:block;font-weight:400;font-size:9px;letter-spacing:.34em;margin-top:3px;color:#6b665a}
+.plate .motto{display:block;font:700 10px/1 "Arial Narrow",Arial,sans-serif;font-style:normal;letter-spacing:.42em;margin-top:5px;color:#8a3a2a;text-shadow:0 1px 0 #fff,0 -1px 0 rgba(0,0,0,.18)}
 .plate b{display:inline-block;border-bottom:2px solid #c0392b;padding-bottom:1px}
 .lamps{display:flex;align-items:center;gap:5px;font:700 8px Arial,sans-serif;letter-spacing:.12em;color:#6b665a}
 .lamp{width:11px;height:11px;border-radius:50%;background:#7a3a30;box-shadow:inset 0 1px 2px #000a,0 0 0 2px #cfcabd,0 0 0 3px #9a9588;display:inline-block}
@@ -249,7 +250,7 @@ input.name{font:700 18px "Courier New",monospace;letter-spacing:.2em;text-transf
           <i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>
           <div class="ledge">
             <div class="grille" aria-hidden="true"></div>
-            <div class="plate"><b>STONEY BROS</b><span>DATA CASSETTE RECORDER</span></div>
+            <div class="plate"><b>STONEY BROS</b><span>DATA CASSETTE RECORDER</span><em class="motto">TRY. FAIL. LEARN.</em></div>
             <div class="lamps"><span>REC</span><span class="lamp" id="lampRec"></span><span>PLAY</span><span class="lamp green" id="lampPlay"></span></div>
           </div>
           <div class="well3d">

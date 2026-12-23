@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ELIZA · ENGINES-80 Tape 003</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<style>
+:root{--cream:#e9e2d0;--ink:#2b2a2e;--rust:#d9541e;--gold:#e0a526;--slate:#3f5f86}
+*{box-sizing:border-box}body{margin:0;background:#cfc8b4;color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 50px}
+.bar{display:flex;align-items:center;gap:16px;margin-bottom:14px}.bar img{height:64px;border-radius:6px;border:2px solid var(--ink)}
+.bar a{font:700 12px "Courier New",monospace;letter-spacing:.2em;color:var(--slate);text-decoration:none}
+h1{margin:0;font:900 26px/1 "Helvetica Neue",Arial,sans-serif;font-style:italic;letter-spacing:.04em;text-transform:uppercase}
+.tv{position:relative;background:#141416;border:3px solid var(--ink);border-radius:18px;padding:22px;box-shadow:6px 6px 0 rgba(0,0,0,.25);cursor:text}
+canvas{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;background:#2ee04a;border-radius:8px}
+#inp{position:absolute;left:-9999px;top:0;opacity:0}
+#hint{position:absolute;left:0;right:0;bottom:34px;text-align:center;font:700 12px "Courier New",monospace;letter-spacing:.2em;color:#0a2a10;opacity:0;pointer-events:none}
+.stripe{height:12px;margin:14px 0;background:linear-gradient(var(--rust) 0 33%,var(--gold) 33% 66%,var(--slate) 66%)}
+.how{background:var(--cream);border:3px solid var(--ink);padding:12px 16px;font-size:14px}.how b{font-family:"Courier New",monospace;letter-spacing:.1em}
+footer{margin-top:20px;font-size:12px;opacity:.85;max-width:80ch}
+</style></head><body><div class="wrap">
+<div class="bar"><img src="../assets/engines80-badge.svg" alt="ENGINES-80"><div><h1>ELIZA</h1><a href="../">&larr; BACK TO THE SHELF &middot; TAPE 003</a></div></div>
+<div class="tv" id="tv"><canvas id="c" width="512" height="384" aria-label="ELIZA text screen"></canvas><input id="inp" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type to ELIZA"><div id="hint">CLICK THE SCREEN TO TYPE</div></div>
+<div class="stripe"></div>
+<div class="how"><b>TALK:</b> type a sentence and press ENTER. ELIZA answers in the style of a 1960s Rogerian therapist. <b>END:</b> type BYE.<br>
+ELIZA looks for keywords in what you type, matches a pattern, flips pronouns (I becomes YOU, MY becomes YOUR) and fills in a canned reply. It understands nothing, which was Joseph Weizenbaum's point. People confided in it anyway.</div>
+<footer>ELIZA was written by Joseph Weizenbaum at MIT and described in &ldquo;ELIZA: A Computer Program for the Study of Natural Language Communication Between Man and Machine,&rdquo; Communications of the ACM, January 1966. This is a new implementation of the DOCTOR idea, written from scratch for ENGINES-80 with its own script of keywords and replies; it does not reuse the original code. It is a historical curiosity, not therapy. If you are struggling, please talk to a real person you trust. In the US you can call or text 988. Part of <a href="../">ENGINES-80</a>.</footer>
+</div><script src="eliza.js"></script></body></html>

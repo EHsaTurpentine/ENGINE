@@ -108,7 +108,18 @@ function update(dt) {
     fireT -= dt; if (inpt.fire && fireT <= 0) { PB.push({ x: ship.x, y: ship.y, z: ZS + 6 }); fireT = .17; tone(900, 380, .1, "square", .22); }
     fuel -= (3 + level * .5) * dt; if (fuel <= 0) { fuel = 0; die("OUT OF FUEL"); }
     inv = Math.max(0, inv - dt);
-  } else if (mode === "title") { ship.x = 32 + Math.sin(time * .8) * 18; ship.y = 12 + Math.sin(time * 1.3) * 7; }
+  } else if (mode === "title") { // attract-mode autopilot: drift about, but line up with the gap of the next wall and fly through it, never into solid wall
+    var tx2 = 32 + Math.sin(time * .8) * 18, ty2 = 12 + Math.sin(time * 1.3) * 7, nz = 1e9, k2, q, w2 = null;
+    for (k2 = 0; k2 < E.length; k2++) { q = E[k2]; if (q.k === "wall" && q.z + q.d > ZS - 4 && q.z < nz) nz = q.z; }
+    if (nz < 100) {
+      var gxl = 0, gxr = XMAX, gyl = 0, gyh = 34;
+      for (k2 = 0; k2 < E.length; k2++) { q = E[k2]; if (q.k !== "wall" || Math.abs(q.z - nz) > .01) continue;
+        if (q.y0 <= 0.01 && q.y1 >= 34) { if (q.x0 <= 0.01) gxl = q.x1; else if (q.x1 >= XMAX - .01) gxr = q.x0; }
+        else if (q.y0 <= 0.01) gyl = q.y1; else gyh = q.y0; }
+      tx2 = (gxl + gxr) / 2; ty2 = Math.min(YMAX, (gyl + gyh) / 2);
+    }
+    ship.vx = (tx2 - ship.x) * 4; ship.vy = (ty2 - ship.y) * 4;
+    ship.x = Math.max(4.5, Math.min(XMAX - 4.5, ship.x + ship.vx * dt)); ship.y = Math.max(1.8, Math.min(YMAX, ship.y + ship.vy * dt)); }
   if (dead > 0) { dead -= dt; if (dead <= 0) { dead = 0; if (lives <= 0) gameOver(); else { fuel = Math.max(fuel, 70); E = E.filter(function (e) { return e.z > 75 || e.k === "core"; }); EB = []; resetShip(); } } }
 
   if (coreOn && !E.some(function (q) { return q.k === "core"; })) { coreOn = false; level++; dist = 0; nextSpawn = 60; }
@@ -234,5 +245,5 @@ function drawEB(b) { var s = P(b.x, b.y, b.z); ctx.fillStyle = Math.floor(time *
 var last = 0;
 function frame(ts) { var dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; if (!paused) update(dt); draw(); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
-window.__z = { get: function () { return { mode: mode, score: score, lives: lives, fuel: fuel, level: level, ents: E.length, ship: ship, dead: dead, coreOn: coreOn, dist: dist, nextSpawn: nextSpawn, paused: paused }; }, start: start, E: function () { return E; } };
+window.__z = { get: function () { return { mode: mode, score: score, lives: lives, fuel: fuel, level: level, ents: E.length, ship: ship, dead: dead, coreOn: coreOn, dist: dist, nextSpawn: nextSpawn, paused: paused, msg: msg }; }, start: start, E: function () { return E; } };
 })();

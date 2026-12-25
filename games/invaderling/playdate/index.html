@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INVADERLING! for Playdate — ENGINE²</title>
+<meta name="description" content="Playdate port of ENGINE² INVADERLING!, a 1978-style take on Odyssey² Invaders from Hyperspace! v0.1.">
+<style>
+:root{--plate:#24d6ff;--plate-in:#0a1420;--plate-fill:#5fe3ff;--ink:#060c14;--ink2:#165078;--sans:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#f6f2e8}
+body{font-family:var(--sans);display:flex;flex-direction:column;align-items:center;padding:6vh 1rem 4rem;line-height:1.5}
+.back{position:fixed;top:16px;left:16px;font:11px ui-monospace,monospace;letter-spacing:.06em;text-decoration:none;color:#55585c;opacity:.75}
+.back:hover{opacity:1;color:#9C90D9}
+.wrap{width:min(720px,94vw)}
+.art{border:4px solid var(--plate);border-radius:3px;overflow:hidden;background:#000;aspect-ratio:450/369}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.plate{margin-top:8px;border-radius:13px;background:var(--plate);padding:5px}
+.plate>div{border-radius:10px;background:var(--plate-in);padding:2.5px}
+.plate>div>div{border-radius:8px;background:var(--plate-fill);padding:.8em 1em .9em;text-align:center;color:var(--ink)}
+.title{font:700 clamp(22px,3vw,30px)/1.1 var(--sans);margin:0}
+.tag{margin:.35em 0 0;font-size:14px}
+.btns{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:.9em}
+.btn{display:inline-block;border-radius:999px;padding:.45em 1.1em;font:700 12px/1 var(--sans);letter-spacing:.06em;text-decoration:none;color:var(--ink);background:rgba(6,12,20,.18)}
+.btn:hover{background:var(--ink);color:#f6f2e8}
+.btn.off{opacity:.55;pointer-events:none}
+h2{font:700 15px/1 var(--sans);letter-spacing:.12em;color:var(--plate);margin:2.2rem 0 .6rem}
+p,li{font-size:15px;color:#e6e1d4}
+ul{padding-left:1.2em;margin:.3em 0}
+.note{font-size:13px;color:#9a968a}
+.plate p{color:var(--ink)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#ffe9b0}
+</style>
+</head>
+<body>
+<a class="back" href="../">&#8592; INVADERLING!</a>
+<div class="wrap">
+  <div class="art"><img src="../../hub/art_invaderling.jpg" alt=""></div>
+  <div class="plate"><div><div>
+    <p class="title">INVADERLING! for Playdate</p>
+    <p class="tag">Ten kills, no mercy, and the planets never pick a side!</p>
+    <div class="btns">
+      <a class="btn" href="INVADERLING.pdx.zip" download>DOWNLOAD GAME (.PDX.ZIP)</a>
+      <a class="btn" href="INVADERLING_Playdate_source.zip" download>DOWNLOAD SOURCE (.ZIP)</a>
+    </div>
+  </div></div></div>
+  <h2>HOW TO PLAY</h2>
+  <ul>
+    <li><b>D-pad</b> flies your ship. <b>A</b> (or <b>B</b>) fires. To launch from a planet, hold <b>fire</b> and a direction together.</li>
+    <li>Land on a solid white planet to rest. The other planets are patterned textures, and they are not yours.</li>
+    <li><b>1 PLAYER</b> is the classic game: first to 10 wins. <b>SURVIVAL</b> gives you three lives and bigger waves of saucers, with a best score kept.</li>
+    <li>Menu button: SELECT GAME. The shared ENGINE&sup2; Playdate menu and title card.</li>
+  </ul>
+  <h2>PLAY IT</h2>
+  <p>v0.1 is built and runs in the Playdate Simulator. Unzip the game download and open <code>INVADERLING.pdx</code> in the Simulator, or sideload it to a Playdate from play.date. To build it yourself, unzip the source and double-click <code>BUILD AND PLAY.bat</code> (Windows, needs the Playdate SDK). Not yet tried on hardware.</p>
+
+  <h2>CREDITS</h2>
+  <p>Playdate port of ENGINE&sup2; INVADERLING!, a 1978-style homage to Invaders from Hyperspace! for the Odyssey&sup2;.</p>
+</div>
+</body>
+</html>

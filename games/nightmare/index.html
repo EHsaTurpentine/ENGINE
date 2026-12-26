@@ -25,6 +25,9 @@ body.touch #tui{display:flex}
 .tb.small{padding:10px 12px;font-size:12px;opacity:.85}
 .tb.fire{width:104px;height:104px;border-radius:50%;font-size:20px;color:#fff;background:#b8281c;border:4px solid #ffd23f;box-shadow:0 0 0 3px #000,0 4px 0 4px #6b150e}
 .tb.fire.dn{background:#ff5a3c}
+.tb.b{display:none;width:76px;height:76px;border-radius:50%;font-size:16px;color:#fff;background:#1c4fa8;border:4px solid #ffd23f;box-shadow:0 0 0 3px #000,0 4px 0 4px #0c2a63}
+body.aiB .tb.b{display:block}
+.tb.b.dn{background:#4f86e8}
 #joy{display:none;position:fixed;z-index:11;width:150px;height:150px;touch-action:none;-webkit-user-select:none;user-select:none}
 body.touch #joy{display:block}
 #joy .jb{position:absolute;inset:0;border-radius:50%;background:rgba(27,22,16,.72);border:3px solid #8a6a50;box-shadow:0 0 0 3px #000}
@@ -63,7 +66,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.pa
 
 // ------------------------------------------------------------------ input
 let keys={},prev={},pad={},touch={},typed=[];
-const KM={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyA:'wleft',KeyD:'wright',KeyW:'wup',KeyS:'wdown',Space:'fire',KeyZ:'wfire',Enter:'fire',NumpadEnter:'fire'};
+const KM={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyA:'wleft',KeyD:'wright',KeyW:'wup',KeyS:'wdown',Space:'fire',KeyZ:'wfire',Enter:'fire',NumpadEnter:'fire',KeyX:'b',ShiftLeft:'b',ShiftRight:'b'};
 addEventListener('keydown',e=>{
   if(e.repeat){if(KM[e.code]||/^(Digit|Key|Numpad)/.test(e.code))e.preventDefault();return}
   let ch=null;
@@ -178,13 +181,15 @@ const fx=n=>play(n);
 // ---------------- the world
 // ---------------- GHOST HUNT: the visitor is run by the computer
 function aiDirs(){const w=S.w,p=w.p,d={l:0,r:0,u:0,d:0,f:0};const A=S.aiS=S.aiS||{};
-  if(A.round!==w.round||A.t0===undefined||p.st==='ready'){A.round=w.round;A.t0=w.t;A.dir=1;A.seen=0;A.stuck=0;A.last='';A.flee=0}
+  if(A.round!==w.round||A.t0===undefined||(p.st==='ready'&&!p.stun)){A.round=w.round;A.t0=w.t;A.dir=1;A.seen=0;A.stuck=0;A.last='';A.flee=0}
   if(p.st!=='play')return d;
-  const fl=floorOf(p),react=Math.max(5,18-2*w.round);
+  const fl=floorOf(p),react=Math.max(3,14-2*w.round);
   // sees a ghost only while it is visible and in the visitor's room, and reacts a moment late
-  let gh=null;for(const q of w.g){if(q.k===fl&&q.vis&&(q.st==='idle'||q.st==='hunt')&&Math.abs(q.x-p.x)<70){gh=q}}
+  let gh=null;{const q=w.g[0],dx=Math.abs(q.x-p.x),dy=Math.abs((q.y+10)-(p.y+8));
+    if(q.vis&&q.st==='idle'&&dx<90&&dy<40)gh=q;                                  // sees you
+    else if(!q.hid&&q.st==='idle'&&dx<26&&dy<30)gh=q}                            // feels a chill, even if you are hidden
   if(gh){A.seen++;if(A.seen>react){A.flee=40;A.fdir=p.x>=gh.x?1:-1}}else A.seen=0;
-  if(A.flee>0){A.flee--;if(A.fdir>0)d.r=1;else d.l=1;if(A.flee<20&&A.seen===0)d.u=1;return d}
+  if(A.flee>0){A.flee--;const wallNear=(A.fdir>0&&p.x>WR-40)||(A.fdir<0&&p.x<WL+WT+28);if(!wallNear){if(A.fdir>0)d.r=1;else d.l=1}d.u=1;return d}
   const key=p.x+','+p.y;if(key===A.last)A.stuck++;else{A.stuck=0;A.last=key}
   if(A.stuck>14){if(A.stuck>60){A.dir=-A.dir;A.stuck=15}if(A.dir>0)d.r=1;else d.l=1;return d}
   if(fl>=3||p.y<90){const hx=HATCH_X[w.hatchI]+8;if(Math.abs(p.x-hx)>6){if(p.x<hx)d.r=1;else d.l=1}else d.u=1}else d.u=1;
@@ -193,7 +198,7 @@ let HI=0;try{HI=+localStorage.getItem('nightmare-hi')||0}catch(e){}
 const GHOSTC=[C.pink,C.tan,C.green];
 const GHOME=[{x:12,side:-1},{x:300,side:1},{x:12,side:-1}];     // pink waits outside the left wall on the 1st floor, tan outside the right wall on the 2nd
 const ghostY=k=>SLAB[k]-46;                                      // pink 146, tan 98, third 50
-function newGame(n){stopVoice();S.mode='play';S.n=n;S.two=n>=2;S.ai=n===3;S.f=0;S.acc=0;S.phase='play';S.over=false;
+function newGame(n){stopVoice();S.mode='play';S.n=n;S.two=n>=2;S.ai=n===3;document.body.classList.toggle('aiB',S.ai);S.f=0;S.acc=0;S.phase='play';S.over=false;
   S.w={lives:3,score:0,round:1,t:0,hatchI:6,hatchT:0,bolt:null,flash:0,ball:null,nextBolt:400+rnd(300),shake:0,
     cap:false,floorMax:0,stand:0,trap:null,msg:null,msgT:0,gsel:0};
   newRound(true);fx('start')}
@@ -203,6 +208,7 @@ function newRound(first){const w=S.w;
   w.nextBolt=w.t+350+rnd(400);
   w.g=[0,1,2].map(k=>({k,x:GHOME[k].x,y:ghostY(k),vx:0,st:'wait',tm:(k===0?140:k===1?260:380)+rnd(60)-Math.min(100,w.round*15),vis:true,face:GHOME[k].side<0?1:-1,cap:false,fl:0,mv:0,ph:0,out:false}));
   if(S.two){for(const q of w.g){q.st='idle';q.vis=true}w.gsel=0}
+  if(S.ai){const me=w.g[0];me.x=232;me.y=104;me.want=true;me.hid=false;me.face=1;w.en=100;w.bt=0;w.nextBolt=1e9}
   placeBarriers();
   if(first){w.hatchT=0;w.hatchI=rnd(7)}}
 function placeBarriers(){const w=S.w;const n=S.two?2:1+Math.min(2,Math.floor(w.score/150));
@@ -220,7 +226,7 @@ function overBarrier(p,dir){const w=S.w;const hx=p.x+2,hw=8;
     if(dir<0){const top=p.y-2;if(top>b.y+b.h-1&&top-4<=b.y+b.h-1)return true}       // head stops under the slab
     else{const bot=p.y+16;if(bot<=b.y&&bot+4>b.y)return true}}                          // feet stop on top of it
   return false}
-function loseLife(why){const w=S.w,p=w.p;if(p.st==='caught'||p.st==='fall'||p.st==='escape')return;if(S.ai&&why==='ghost'){addScore(100);w.msg='GOT HIM!';w.msgT=60}p.st=why==='trap'?'fall':'caught';p.pt=0;fx(why==='trap'?'trap':'boom');w.msg=null}
+function loseLife(why){const w=S.w,p=w.p;if(p.st==='caught'||p.st==='fall'||p.st==='escape')return;if(S.ai&&why==='ghost'){addScore(100);w.msg='GOT HIM!';w.msgT=60;p.stun=false}p.st=why==='trap'?'fall':'caught';p.pt=0;fx(why==='trap'?'trap':'boom');if(!(S.ai&&why==='ghost'))w.msg=null}
 function addScore(n){const w=S.w;w.score=Math.min(9999,w.score+n);if(w.score>HI){HI=w.score;try{localStorage.setItem('nightmare-hi',String(HI))}catch(e){}}}
 function floorOf(p){const fy=p.y+18;return fy>=SLAB[1]+8?0:fy>=SLAB[2]+8?1:fy>=SLAB[3]+8?2:3}      // highest floor the visitor's feet are on
 // ---------------- one 50 Hz step
@@ -230,12 +236,12 @@ function step(){const w=S.w,p=w.p;w.t++;
   if(--w.hatchT<=0){let n;do{n=rnd(7)}while(n===w.hatchI);w.hatchI=n;w.hatchT=48+8*rnd(37)}
   // visitor
   const dirs=S.ai?aiDirs():S.two?readSide(0):readSide(S.n===1?0:0);
-  if(p.st==='ready'){if(--p.lock<=0)p.st='play'}
+  if(p.st==='ready'){if(--p.lock<=0){p.st='play';p.stun=false}}
   if(p.st==='play'){
-    const L=dirs.l,Rr=dirs.r,U=dirs.u,D=dirs.d;let moved=false;
-    if((L||Rr)&&p.mv<=0){p.x=clamp(p.x+(Rr?10:-10)*(L&&Rr?0:1),WL+WT-2,WR-12);p.face=Rr?1:-1;p.mv=8;p.wt++;moved=true;fx('step')}
+    const L=dirs.l,Rr=dirs.r,U=dirs.u,D=dirs.d;let moved=false;const sprint=!!(S.ai&&S.aiS&&S.aiS.flee>0);   // a scared visitor runs twice as fast
+    if((L||Rr)&&p.mv<=0){p.x=clamp(p.x+(Rr?10:-10)*(L&&Rr?0:1),WL+WT-2,WR-12);p.face=Rr?1:-1;p.mv=sprint?4:8;p.wt++;moved=true;fx('step')}
     if((U||D)&&!(L&&Rr)&&p.cy<=0&&!(U&&D)){const dir=U?-1:1;
-      if(!overBarrier(p,dir)){const hh=hatchRect(),under=p.x+2>=hh.x-2&&p.x+10<=hh.x+hh.w+2;const ny=clamp(p.y+dir*4,under?26:30,174);if(ny!==p.y){p.y=ny;p.cy=8;p.wt++;moved=true;if(p.wt%2===0)fx('climb')}}else p.cy=8}
+      if(!overBarrier(p,dir)){const hh=hatchRect(),under=p.x+2>=hh.x-2&&p.x+10<=hh.x+hh.w+2;const ny=clamp(p.y+dir*4,under?26:30,174);if(ny!==p.y){p.y=ny;p.cy=sprint?4:8;p.wt++;moved=true;if(p.wt%2===0)fx('climb')}}else p.cy=8}
     if(p.mv>0)p.mv--;if(p.cy>0)p.cy--;
     const mvNow=(L||Rr||U||D);
     p.pose=(U||D)&&!(L||Rr)?CLIMB[p.wt%4]:(U||D)?CLIMB[p.wt%4]:(L||Rr)?(p.face>0?WALKR[p.wt%4]:WALKL[p.wt%4]):(p.pose>=9&&p.pose<=12?p.pose:0);
@@ -261,7 +267,7 @@ function step(){const w=S.w,p=w.p;w.t++;
   // lightning
   if(p.st==='play'&&w.t>=w.nextBolt&&!w.bolt){w.bolt={x:HATCH_X[rnd(7)]+4+rnd(16),t:0};w.nextBolt=w.t+450+rnd(450);fx('thunder')}
   if(w.bolt){w.bolt.t++;if(w.bolt.t===3)w.flash=6;if(w.bolt.t===6)w.flash=4;
-    if(w.bolt.t===14){const f=floorOf(p);w.ball={x:rnd(2)?WL+WT+2:WR-14,y:SLAB[f]-26+4,dx:0,f};w.ball.dx=w.ball.x<160?1.6:-1.6;w.ball.col=0}
+    if(w.bolt.t===14&&!w.bolt.noBall){const f=floorOf(p);w.ball={x:rnd(2)?WL+WT+2:WR-14,y:SLAB[f]-26+4,dx:0,f};w.ball.dx=w.ball.x<160?1.6:-1.6;w.ball.col=0}
     if(w.bolt.t>16)w.bolt=null}
   if(w.ball){w.ball.x+=w.ball.dx;w.ball.col=(w.t>>3)&1;if(w.ball.x<WL+WT-1||w.ball.x>WR-12)w.ball=null}
   if(w.msgT>0&&--w.msgT===0)w.msg=null;
@@ -274,7 +280,38 @@ function ghostStep(q,p,pbx){const w=S.w;const k=q.k,bandTop=ghostY(k);
   const passed=w.floorMax>k;                 // the visitor has climbed above this ghost's floor
   q.fl++;
   if(S.two&&q.st!=='idle'&&false){}
-  if(S.two){                                     // second player flies the ghost of the chosen floor
+  if(S.ai){                                      // GHOST HUNT: you ARE ghost 1 and fly it anywhere; the other two stay home
+    if(q.k!==0){q.st='off';q.vis=false;q.vx=0;q.cap=false;return}
+    const s=readSide(1);
+    if(p.st!=='over'){const dx=(s.r?1:0)-(s.l?1:0),dy=(s.d?1:0)-(s.u?1:0);let sp=1.7;if(dx&&dy)sp=1.25;
+      q.x=clamp(q.x+dx*sp,WL-24,WR+10);q.y=clamp(q.y+dy*sp,29,170);
+      if(dx){q.face=-dx;q.vx=dx}else if(dy)q.vx=-q.face;else q.vx=0}
+    // a new visitor is protected while he is getting ready: you cannot camp his doorstep
+    if(p.st==='ready'&&!p.stun&&Math.abs((q.x+9)-(p.x+6))<64&&Math.abs((q.y+10)-(p.y+8))<60){q.x=clamp((q.x+9>=p.x+6)?(p.x+6+64-9):(p.x+6-64-9),WL-24,WR+10)}
+    // the walls and the dark outside hide you, for free
+    const cx=q.x+9;q.hid=(cx<WL+WT+1)||(cx>WR-1);
+    if(s.fe){if(q.want)q.want=false;else if(w.en>=20){q.want=true;fx('appear')}else{w.msg='TIRED';w.msgT=40}}
+    q.vis=q.want&&!q.hid;
+    if(q.vis){w.en-=0.6;if(w.en<=0){w.en=0;q.want=false;w.msg='TIRED';w.msgT=40}}else w.en=Math.min(100,w.en+(q.hid?0.6:0.3));
+    // B: tap = SCARE (knocks him down a floor), hold = jump the HATCH far away from him
+    if(s.b){w.bt++;
+      if(w.bt===32){
+        if(w.en>=50&&p.st==='play'){w.en-=50;let best=w.hatchI,bd=-1;for(let i=0;i<7;i++){const d=Math.abs(HATCH_X[i]+14-(p.x+6));if(d>bd){bd=d;best=i}}
+          w.hatchI=best;w.hatchT=150+rnd(90);w.bolt={x:HATCH_X[best]+6,t:0,noBall:true};fx('thunder');w.msg='HATCH MOVED';w.msgT=60}
+        else{w.msg='TIRED';w.msgT=40}}}
+    else{
+      if(w.bt>0&&w.bt<32){
+        if(w.en>=45&&p.st==='play'){
+          const near=Math.abs(p.x-q.x)<55&&Math.abs((p.y+8)-(q.y+11))<48;
+          if(near){w.en-=45;fx('zap');addScore(10);w.msg='BOO!';w.msgT=40;
+            if(floorOf(p)>0)p.y=Math.min(174,p.y+48);else p.x=clamp(p.x+(p.x>=q.x?40:-40),WL+WT-2,WR-12);
+            p.st='ready';p.lock=30;p.stun=true;p.mv=0;p.cy=0;w.stand=0;
+            const A=S.aiS=S.aiS||{round:w.round,t0:w.t,seen:0,stuck:0,last:'',flee:0,dir:1,fdir:1};A.flee=70;A.fdir=p.x>=q.x?1:-1;A.seen=0;q.want=true}
+          else{w.en=Math.max(0,w.en-12);w.msg='TOO FAR';w.msgT=30}}
+        else{w.msg='TIRED';w.msgT=40}}
+      w.bt=0}
+    q.out=q.hid;
+  }else if(S.two){                                     // second player flies the ghost of the chosen floor
     if(passed&&!q.cap&&q.st==='idle'){q.st='frozen';q.vis=true;q.vx=0;if(w.gsel===k)selNext(1)}
     if(q.st==='frozen')q.vis=true;
     if(q.st==='idle'&&q.k===w.gsel&&p.st==='play'){const s=readSide(1);
@@ -301,9 +338,9 @@ function ghostStep(q,p,pbx){const w=S.w;const k=q.k,bandTop=ghostY(k);
       if(q.x<WL-26||q.x>WR+14){q.st='wait';q.tm=70+rnd(60);q.vis=true;q.x=side<0?12:300;GHOME[k].side=side;q.face=side<0?1:-1}}
     else if(q.st==='frozen'){q.vis=true;q.vx=0}
   }
-  q.y=(q.x>WL+WT+2&&q.x<WR-20)?SLAB[k]-24:ghostY(k);          // inside the house a ghost walks the floor; outside it hovers at its home height (the jump happens unseen inside the wall)
+  if(!S.ai)q.y=(q.x>WL+WT+2&&q.x<WR-20)?SLAB[k]-24:ghostY(k);          // inside the house a ghost walks the floor; outside it hovers at its home height (the jump happens unseen inside the wall)
   // contact with the visitor
-  if(p.st==='play'){const gb=gBox(q);
+  if(p.st==='play'||(p.st==='ready'&&p.stun)){const gb=gBox(q);
     if(q.st==='frozen'||(S.two&&false)){}
     if(ovl(gb,pbx)){
       if(q.st==='frozen'&&!q.cap){q.cap=true;w.cap=true;addScore(50);fx('zap');q.st='gone';q.vis=false;q.tm=420+rnd(120)}
@@ -316,7 +353,7 @@ function update(){const w=S.w;S.f++;S.acc+=5/6;
 // ---------------- input: first player = arrows (or WASD in two-player), second = arrows / IJKL fallback
 function readSide(i){const d={l:0,r:0,u:0,d:0,f:0,fe:0,ue:0,de:0};
   if(S.ai&&i===1){d.l=press('left')||keys.wleft;d.r=press('right')||keys.wright;d.u=press('up')||keys.wup;d.d=press('down')||keys.wdown;
-    S.k2=S.k2||{};const e=(n,v)=>{const r=v&&!S.k2[n];S.k2[n]=v;return r};d.fe=e('f',press('fire')||keys.wfire);d.ue=e('u',d.u);d.de=e('d',d.d);return d}
+    S.k2=S.k2||{};const e=(n,v)=>{const r=v&&!S.k2[n];S.k2[n]=v;return r};d.fe=e('f',press('fire')||keys.wfire);d.ue=e('u',d.u);d.de=e('d',d.d);d.b=!!(press('b'));return d}
   if(!S.two){d.l=press('left')||keys.wleft;d.r=press('right')||keys.wright;d.u=press('up')||keys.wup;d.d=press('down')||keys.wdown;return d}
   if(i===0){d.l=keys.wleft;d.r=keys.wright;d.u=keys.wup;d.d=keys.wdown;d.f=keys.fire&&false;
     if(joyId!==null&&!padIdx1){d.l=d.l||pad.left;d.r=d.r||pad.right;d.u=d.u||pad.up;d.d=d.d||pad.down}
@@ -329,8 +366,19 @@ const padIdx1=false;
 function bar(){const w=S.w;
   // lives (light blue), tan high score, red arrow, tan plan marks, white score — the console's own score row layout
   txt(String(clamp(w.lives,0,99)).padStart(2,'0'),12,176,C.blue);
-  txt(String(HI).padStart(4,'0'),34,204,C.tan);spr(ARROW,98,206,C.red);txt('??????',112,204,C.tan);txt(String(w.score).padStart(4,'0'),224,204,C.white)}
-function drawGhost(q){if(!q.vis)return;const col=GHOSTC[q.k];
+  txt(String(HI).padStart(4,'0'),34,204,C.tan);spr(ARROW,98,206,C.red);
+  if(S.ai){const en=clamp(Math.floor(w.en||0),0,100);R(112,205,104,10,C.tan);R(114,207,100,6,C.black);R(114,207,en,6,C.pink);R(114+45,202,1,3,C.tan);R(114+50,202,1,3,C.tan);
+    if((w.bt||0)>0)R(112,217,clamp(Math.floor(w.bt/32*104),0,104),2,C.cyan)}
+  else txt('??????',112,204,C.tan);txt(String(w.score).padStart(4,'0'),224,204,C.white)}
+function drawGhost(q){
+  if(S.ai&&q.k===0&&S.phase!=='over'){const w=S.w;
+    const rows0=Math.abs(q.vx||0)>0.01?(q.vx>0?GH.MR:GH.ML)[(w.t>>3)%3]:(q.face>0?GH.R:GH.L);
+    if(q.vis)spr(rows0,q.x,q.y,GHOSTC[0]);
+    else if(((w.t/3|0)%4)!==3)spr(rows0,q.x,q.y,C.grey);                    // you, hidden: only you can see this
+    if(((w.t>>4)&1)===0){const x=Math.round(q.x),y=Math.round(q.y),c=C.white;   // corner brackets: this one is you
+      R(x-3,y-3,5,1,c);R(x-3,y-3,1,5,c);R(x+14,y-3,5,1,c);R(x+18,y-3,1,5,c);R(x-3,y+22,5,1,c);R(x-3,y+18,1,5,c);R(x+14,y+22,5,1,c);R(x+18,y+18,1,5,c)}
+    return}
+  if(!q.vis)return;const col=GHOSTC[q.k];
   let rows;const bob=(q.fl>>4)&1;
   if(q.st==='frozen')rows=(q.fl>>3)&1?GH.L:GH.R;
   else if(Math.abs(q.vx||0)>0.01&&(q.st==='come'||q.st==='hunt'||q.st==='phase'||(S.two&&q.vx))){const t=(q.fl>>3)%3;rows=(q.vx>0?GH.MR:GH.ML)[t]}
@@ -367,15 +415,20 @@ function drawPlay(){const w=S.w,p=w.p;
   else if(w.msg==='HE ESCAPED')txt('HE ESCAPED!',88,100,C.white);
   else if(w.msg==='GOT HIM!')txt('GOT HIM!',104,100,C.pink);
   else if(w.msg==='TRAP'&&((w.t>>3)&1))txt('MOVE!',126,100,C.white);
+  else if(w.msg==='BOO!')txt('BOO!',138,100,C.pink);
+  else if(w.msg==='TIRED')txt('TIRED!',122,100,C.tan);
+  else if(w.msg==='TOO FAR')txt('TOO FAR',114,100,C.tan);
+  else if(w.msg==='HATCH MOVED')txt('HATCH MOVED!',74,100,C.cyan);
+  if(S.ai&&S.phase!=='over'&&w.t<360){txt('YOU ARE THE GHOST!',26,36,C.pink);g.fillStyle='#fff';g.font='bold 9px monospace';g.textAlign='center';g.fillText('WALLS HIDE YOU. SHOWING COSTS ENERGY.',170,66);g.fillText('TOUCH THE VISITOR TO CATCH HIM!',170,78);g.textAlign='left'}
   const t=w.t;
-  hint(S.phase==='over'?[]:(S.ai?[]:[[key(S.two?['W','A','S','D']:['←','↑','↓','→'],'Stick','Stick'),'Walk and climb']]).concat(S.ai?[[key(['←','→','↑','↓'],'Stick','Stick'),'Move ghost'],[key(['Space'],'Fire','Fire'),'Appear / vanish']]:S.two?[[key(['←','→','↑','↓','Space'],'Stick 2','Stick 2'),'Ghosts']]:[]).concat([[key(['Esc'],'Start','Menu'),'Menu']]).slice(0,t<500?4:0));
+  hint(S.phase==='over'?[]:(S.ai?[]:[[key(S.two?['W','A','S','D']:['←','↑','↓','→'],'Stick','Stick'),'Walk and climb']]).concat(S.ai?[[key(['←','→','↑','↓'],'Stick','Stick'),'Fly ghost'],[key(['Space'],'Fire','Fire'),'Show / hide'],[key(['X','Shift'],'B','SCARE'),'Scare (hold: move hatch)']]:S.two?[[key(['←','→','↑','↓','Space'],'Stick 2','Stick 2'),'Ghosts']]:[]).concat([[key(['Esc'],'Start','Menu'),'Menu']]).slice(0,(t<500||S.ai)?4:0));
 }
 
 // ---- control hints: real page text over the picture
 function key(keys,pad,tch){return joyId!==null?[pad]:tOn?[tch]:keys}
 function hint(items){hintAt='93%';hintHTML=items.map(([ks,l])=>'<span>'+ks.map(k=>'<kbd>'+k+'</kbd>').join('')+l+'</span>').join('')}
 // =============================================================== SELECT GAME
-function toSelect(){stopVoice();S.mode='select';S.selT=0;selectBleep()}
+function toSelect(){document.body.classList.remove('aiB');stopVoice();S.mode='select';S.selT=0;selectBleep()}
 function updateSelect(){S.selT++;if(S.cur===undefined)S.cur=0;
   for(const ch of typed){if('123'.includes(ch))return newGame(+ch)}
   if(edge('up')||edge('down')){S.cur=(S.cur+(edge('down')?1:2))%3;sqSeq([[500,40]],.05)}
@@ -439,7 +492,7 @@ function pollPad(){pad={};const gp=joyPick();
   const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);let x=gp.axes[0]||0,y=gp.axes[1]||0,L=b(14),Rr=b(15),U=b(12),D=b(13);
   const m=Math.hypot(x,y);if(m>.5){if(Math.abs(x)>.38*m){if(x<0)L=true;else Rr=true}if(Math.abs(y)>.38*m){if(y<0)U=true;else D=true}}
   const hat=gp.axes[9];if(gp.mapping!=='standard'&&hat!==undefined&&hat>=-1.01&&hat<=1.01){const i=Math.round((hat+1)*3.5);if([0,1,7].includes(i))U=true;if([1,2,3].includes(i))Rr=true;if([3,4,5].includes(i))D=true;if([5,6,7].includes(i))L=true}
-  if(L&&!Rr)pad.left=1;if(Rr&&!L)pad.right=1;if(U&&!D)pad.up=1;if(D&&!U)pad.down=1;for(let i=0;i<8;i++)if(b(i))pad.fire=1;if(b(8)||b(9))pad.start=1}
+  if(L&&!Rr)pad.left=1;if(Rr&&!L)pad.right=1;if(U&&!D)pad.up=1;if(D&&!U)pad.down=1;for(let i=0;i<8;i++)if(b(i)){if(S.ai&&S.mode==='play'&&(i===1||i===3))pad.b=1;else pad.fire=1}if(b(8)||b(9))pad.start=1}
 addEventListener('keydown',()=>{joyLost=false});
 let tOn=false,tPaused=false,tJoyId=-1,tFireId=-1;const tuiEl=document.getElementById('tui'),joyEl=document.getElementById('joy'),joyKnob=joyEl.querySelector('.jk');let tPauseBtn=null;
 function touchEnable(){if(tOn)return;tOn=true;document.body.classList.add('touch')}
@@ -470,7 +523,10 @@ function setPause(on){tPaused=on;if(tPauseBtn)tPauseBtn.textContent=on?'RESUME':
   fb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(tPaused){setPause(false);return}tFireId=e.pointerId;try{fb.setPointerCapture(e.pointerId)}catch(x){}fb.classList.add('dn');touch.fire=1});
   const up=e=>{if(e.pointerId===tFireId){tFireId=-1;fb.classList.remove('dn');touch.fire=touch.start=0}};['pointerup','pointercancel','lostpointercapture'].forEach(n=>fb.addEventListener(n,up));
   const mb=document.createElement('button');mb.className='tb small';mb.textContent='MENU';mb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();typed.push('MENU')});
-  tuiEl.appendChild(tPauseBtn);tuiEl.appendChild(mb);tuiEl.appendChild(fb)})();
+  const bb=document.createElement('button');bb.className='tb b';bb.textContent='SCARE';let tBId=-1;
+  bb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(tPaused){setPause(false);return}tBId=e.pointerId;try{bb.setPointerCapture(e.pointerId)}catch(x){}bb.classList.add('dn');touch.b=1});
+  const upb=e=>{if(e.pointerId===tBId){tBId=-1;bb.classList.remove('dn');touch.b=0}};['pointerup','pointercancel','lostpointercapture'].forEach(n=>bb.addEventListener(n,upb));
+  tuiEl.appendChild(tPauseBtn);tuiEl.appendChild(mb);tuiEl.appendChild(bb);tuiEl.appendChild(fb)})();
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&S.mode!=='play'){touch.fire=1;setTimeout(()=>{if(tFireId===-1)touch.fire=touch.start=0},120)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.mode==='play')setPause(true)});
 function overlay(){const hiM=S.mode==='cover'||S.mode==='select',c=hiM?og:g;if(hiM)og.setTransform(3,0,0,3,0,0);

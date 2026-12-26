@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALIENLING! for Playdate — ENGINE²</title>
+<meta name="description" content="Playdate port of ENGINE² ALIENLING!, a 1978-style homage to the Odyssey² cart Alien Invaders - Plus. v0.1.">
+<style>
+:root{--plate:#31ffff;--plate-in:#0a1420;--plate-fill:#7dffff;--ink:#060c14;--ink2:#0f5a6a;--sans:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#f6f2e8}
+body{font-family:var(--sans);display:flex;flex-direction:column;align-items:center;padding:6vh 1rem 4rem;line-height:1.5}
+.back{position:fixed;top:16px;left:16px;font:11px ui-monospace,monospace;letter-spacing:.06em;text-decoration:none;color:#55585c;opacity:.75}
+.back:hover{opacity:1;color:#9C90D9}
+.wrap{width:min(720px,94vw)}
+.art{border:4px solid var(--plate);border-radius:3px;overflow:hidden;background:#000;aspect-ratio:450/369}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.plate{margin-top:8px;border-radius:13px;background:var(--plate);padding:5px}
+.plate>div{border-radius:10px;background:var(--plate-in);padding:2.5px}
+.plate>div>div{border-radius:8px;background:var(--plate-fill);padding:.8em 1em .9em;text-align:center;color:var(--ink)}
+.title{font:700 clamp(22px,3vw,30px)/1.1 var(--sans);margin:0}
+.tag{margin:.35em 0 0;font-size:14px}
+.btns{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:.9em}
+.btn{display:inline-block;border-radius:999px;padding:.45em 1.1em;font:700 12px/1 var(--sans);letter-spacing:.06em;text-decoration:none;color:var(--ink);background:rgba(6,12,20,.18)}
+.btn:hover{background:var(--ink);color:#f6f2e8}
+.btn.off{opacity:.55;pointer-events:none}
+h2{font:700 15px/1 var(--sans);letter-spacing:.12em;color:var(--plate);margin:2.2rem 0 .6rem}
+p,li{font-size:15px;color:#e6e1d4}
+ul{padding-left:1.2em;margin:.3em 0}
+.note{font-size:13px;color:#9a968a}
+.plate p{color:var(--ink)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#ffe9b0}
+</style>
+</head>
+<body>
+<a class="back" href="../">&#8592; ALIENLING!</a>
+<div class="wrap">
+  <div class="art"><img src="../../hub/art_alienling.jpg" alt=""></div>
+  <div class="plate"><div><div>
+    <p class="title">ALIENLING! for Playdate</p>
+    <p class="tag">Shoot the marching aliens and the saucer before three bombs find your cannon!</p>
+    <div class="btns">
+      <a class="btn" href="ALIENLING.pdx.zip" download>DOWNLOAD GAME (.PDX.ZIP)</a>
+      <a class="btn" href="ALIENLING_Playdate_source.zip" download>DOWNLOAD SOURCE (.ZIP)</a>
+    </div>
+  </div></div></div>
+  <h2>HOW TO PLAY</h2>
+  <ul>
+    <li><b>D-pad</b> left and right moves the cannon. <b>A</b> or <b>B</b> fires; one shot on screen at a time.</li>
+    <li>Three rows of aliens march sideways and drop a step now and then. Bombs fall on you, and the three bunkers take hits without wearing away. The saucer crossing the top is worth the most.</li>
+    <li>Clear the board and a faster wave comes. Three hits ends the game. The best score is saved.</li>
+    <li>Menu button: SELECT GAME. The shared ENGINE&sup2; Playdate menu and title card.</li>
+  </ul>
+  <h2>PLAY IT</h2>
+  <p>v0.1. Compiled with the Playdate SDK and played in the Simulator on Windows. Not tried on hardware yet. To sideload, upload <code>ALIENLING.pdx.zip</code> at play.date, or unzip the source and double-click <code>BUILD AND PLAY.bat</code> (Windows, needs the Playdate SDK).</p>
+
+  <h2>CREDITS</h2>
+  <p>Playdate port of ENGINE&sup2; ALIENLING!, a 1978-style homage to the Odyssey&sup2; cart Alien Invaders - Plus.</p>
+</div>
+</body>
+</html>

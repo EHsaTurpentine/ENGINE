@@ -1,0 +1,7 @@
+name=CHOPPERINGLING!
+author=ENGINE2
+description=One helicopter, one convoy, and a sky full of bombers. ENGINE2 1978-style Odyssey2 homage.
+bundleID=com.engine2.chopperingling
+version=0.9.0
+buildNumber=1
+imagePath=launcher
